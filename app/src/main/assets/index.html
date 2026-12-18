@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#111318"><title>FotoStudio Pro+</title>
+<html lang="id" data-theme="warm"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#eee9df"><title>FotoStudio Pro+</title>
 <style>
 :root{--bg:#111318;--panel:#1b1f28;--line:#303744;--gold:#e6b86a;--muted:#9da7b6}
 *{box-sizing:border-box}
@@ -169,6 +169,37 @@ body.hide-hints .hint{display:none!important}
 :root[data-density="comfortable"] .settingsSection{padding:16px;margin:11px 0}
 @media(min-width:760px){#appSettings{align-items:center}#appSettingsCard{max-height:88vh}}
 
+
+/* Warm Light is the actual first-launch UI, including elements with legacy dark colors. */
+html[data-theme="warm"]{color-scheme:light;--bg:#eee9df;--panel:#faf7f0;--line:#ddd3c4;--gold:#b58a52;--muted:#82796d}
+html[data-theme="warm"] body{background:#eee9df!important;color:#37332d!important}
+html[data-theme="warm"] header{background:#f8f4ec!important;color:#37332d!important;border-color:#ddd3c4!important}
+html[data-theme="warm"] .stage{background:#e2dbcf!important;border-color:#d5caba!important;box-shadow:0 5px 18px #6d5a3a18!important}
+html[data-theme="warm"] button,html[data-theme="warm"] .btn{background:#eee7dc;color:#40382e;border-color:#d9cdbd}
+html[data-theme="warm"] .primary{background:#b58a52!important;color:#fff!important;border-color:#b58a52!important}
+html[data-theme="warm"] .panel{background:#faf7f0!important;border-color:#ddd3c4!important;color:#37332d}
+html[data-theme="warm"] .panel>summary{color:#8b673c}
+html[data-theme="warm"] .panelContent{border-color:#e1d7c8}
+html[data-theme="warm"] label{color:#50483e}
+html[data-theme="warm"] input[type=text],html[data-theme="warm"] input[type=number],html[data-theme="warm"] select,html[data-theme="warm"] textarea{background:#fffdf8;color:#38332d;border-color:#d9cdbd}
+html[data-theme="warm"] .layer{background:#eee8de!important;color:#40382e;border:1px solid #ddd3c4}
+html[data-theme="warm"] .toolbar{scrollbar-color:#c9bba7 transparent}
+html[data-theme="warm"] #editorDock{background:rgba(249,245,237,.98)!important;border-color:#d9cdbd!important;box-shadow:0 -5px 20px #57472a12}
+html[data-theme="warm"] #editorDock button{background:transparent!important;color:#655b4e;border-color:transparent}
+html[data-theme="warm"] #editorDock button.active{background:#e9ddca!important;color:#805d32!important}
+html[data-theme="warm"] #toolSheet{background:#4c413355}
+html[data-theme="warm"] #toolSheetCard,html[data-theme="warm"] #toolSheetHead{background:#faf7f0!important;border-color:#ddd3c4!important;color:#37332d}
+html[data-theme="warm"] #toolSheetTitle{color:#9b7444}
+html[data-theme="warm"] #sheetClose{background:#eee7dc!important;color:#40382e}
+html[data-theme="warm"] #toolSheetBody>.panel{background:#f5f0e7!important;border-color:#ddd3c4!important}
+html[data-theme="warm"] #toolSheetBody #filmPanel,html[data-theme="warm"] #toolSheetBody #effectsPanel{background:#f5f0e7!important;color:#37332d}
+html[data-theme="warm"] #appSettingsCard{background:#faf7f0!important;color:#37332d!important;border-color:#ddd3c4!important}
+html[data-theme="warm"] .settingsSection{background:#f3eee5!important;border-color:#e1d7c8!important}
+html[data-theme="warm"] .settingsSection h3{color:#755735}
+html[data-theme="warm"] .settingsNav button{background:#eee7dc!important;color:#51483d!important}
+html[data-theme="warm"] .settingsNav button.active{background:#e5d7c1!important;color:#684a28!important}
+html[data-theme="warm"] .hint,html[data-theme="warm"] small{color:#82796d}
+html[data-theme="warm"] input[type=range]{accent-color:#b58a52}
 </style></head><body>
 <header><div><h1>FotoStudio <span style="color:var(--gold)">PRO+</span></h1><small>Creative photo workstation · v2</small></div><button id="topMenuButton" type="button" aria-label="Pengaturan">⋮</button></header>
 <div class="wrap">
@@ -494,6 +525,8 @@ function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
  const defaults={theme:'warm',accent:'champagne',density:'comfortable',canvas:'warm',hints:true,confirmReset:true,restoreLast:true,compareOriginal:false,afterImport:'stay',filename:'timestamp',preview:'fit',panelPosition:'bottom',keepPanel:true,exportFormat:'image/jpeg',exportQuality:94,exportWidth:'0'};
  let prefs={...defaults};
  try{prefs={...prefs,...JSON.parse(localStorage.getItem('fotostudio_app_preferences')||'{}')}}catch(e){}
+ // One-time migration: the redesigned app must open in Warm Light, not inherit the legacy dark default.
+ try{if(localStorage.getItem('fotostudio_warm_theme_migrated')!=='1'){prefs.theme='warm';localStorage.setItem('fotostudio_warm_theme_migrated','1');localStorage.setItem('fotostudio_app_preferences',JSON.stringify(prefs))}}catch(e){prefs.theme='warm'}
  const $p=id=>document.getElementById(id);
  function apply(){
   root.dataset.theme=prefs.theme||'warm';root.dataset.density=prefs.density||'comfortable';
