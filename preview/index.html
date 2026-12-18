@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="id" data-theme="warm"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#eee9df"><title>FotoStudio Pro+ — Preview</title>
+<style>
+:root{--bg:#111318;--panel:#1b1f28;--line:#303744;--gold:#e6b86a;--muted:#9da7b6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f6f7f9;font:14px system-ui}
+header{position:sticky;top:0;z-index:20;background:#171a21;border-bottom:1px solid var(--line);padding:9px 14px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:17px;margin:0}small,.hint{color:var(--muted)}
+.wrap{max-width:900px;margin:auto;padding:8px 10px 30px}
+.stage{background:#080a0e;border:1px solid var(--line);border-radius:13px;min-height:170px;height:34vh;max-height:310px;display:grid;place-items:center;overflow:hidden;position:sticky;top:58px;z-index:10;box-shadow:0 5px 18px #0008}
+.stage canvas{display:block;max-width:100%;max-height:31vh;touch-action:none;object-fit:contain}
+.empty{color:var(--muted);padding:25px;text-align:center}
+.toolbar{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;padding:7px 0;scrollbar-width:none}
+.toolbar::-webkit-scrollbar{display:none}
+button,.btn{white-space:nowrap;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#292f3a;color:#fff;font:600 13px system-ui}
+.toolbar button,.toolbar .btn{padding:9px 12px}
+.primary{background:var(--gold)!important;color:#171717!important;border-color:var(--gold)!important}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0;margin:8px 0;overflow:hidden}
+.panel>summary{list-style:none;cursor:pointer;padding:13px 14px;color:var(--gold);font-size:12px;font-weight:750;letter-spacing:.07em;display:flex;align-items:center;justify-content:space-between;min-height:43px}
+.panel>summary::-webkit-details-marker{display:none}
+.panel>summary:after{content:'＋';font-size:17px;color:var(--muted);font-weight:400}
+.panel[open]>summary:after{content:'−'}
+.panelContent{padding:0 13px 13px;border-top:1px solid #303744}
+.panelContent>h2{display:none}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.grid button{font-size:11px;padding:8px 3px;white-space:normal}
+.grid button.active{background:var(--gold);color:#111}
+label{display:flex;justify-content:space-between;gap:8px;color:#d9dce2;margin:8px 0 4px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--gold)}
+input[type=file]{display:none}.photoPicker{position:relative;overflow:hidden;isolation:isolate}.photoPickerInput{display:block!important;position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:2;cursor:pointer;padding:0;margin:0}
+input[type=text],select{background:#10141b;color:white;border:1px solid var(--line);border-radius:8px;padding:9px;max-width:100%}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.layer{display:flex;justify-content:space-between;gap:8px;padding:9px;background:#11151c;border-radius:8px;margin:6px 0}
+.layer.sel{outline:1px solid var(--gold)}
+.hint{font-size:11px;line-height:1.45}
+.pill{font-size:10px;color:var(--muted)}
+button:disabled{opacity:.4}
+[hidden]{display:none!important}
+@media(min-width:700px){.stage{height:42vh;max-height:430px;top:62px}.stage canvas{max-height:40vh}.wrap{padding:12px 18px 40px}}
+
+/* FotoStudio Pro+ responsive mobile workstation */
+body{padding-bottom:86px}
+.wrap{padding-bottom:18px}
+.stage{height:clamp(220px,43vh,440px);max-height:none;top:55px}
+.stage canvas{max-height:41vh}
+.toolbar{gap:7px}
+.toolbar button,.toolbar .btn{min-height:40px}
+#editorDock{position:fixed;left:0;right:0;bottom:0;z-index:80;background:rgba(20,23,30,.97);backdrop-filter:blur(18px);border-top:1px solid #39414e;padding:7px max(9px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+#editorDock button{background:transparent;border:0;border-radius:10px;padding:7px 2px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;color:#c5ccd7;font-size:10px}
+#editorDock button .dockIcon{font-size:18px;line-height:20px}
+#editorDock button.active{background:#3a3022;color:var(--gold)}
+#toolSheet{position:fixed;inset:0;z-index:75;background:#0009;display:none;align-items:flex-end}
+#toolSheet.open{display:flex}
+body.editor-panel-open .stage{height:clamp(180px,32vh,340px);margin-bottom:6px}
+body.editor-panel-open .stage canvas{max-height:29vh}
+body.editor-panel-open .wrap{padding-bottom:48vh}
+#toolSheetCard{width:100%;max-height:min(46vh,440px);overflow:auto;background:#171b23;border:1px solid #39414e;border-radius:18px 18px 0 0;padding:10px 12px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px #0009}
+#toolSheetHead{position:sticky;top:-10px;z-index:4;background:#171b23;display:flex;justify-content:space-between;align-items:center;padding:7px 0 11px;border-bottom:1px solid var(--line);margin-bottom:8px}
+#toolSheetTitle{font-weight:800;color:var(--gold);font-size:14px}
+#toolSheetBody>.panel,#toolSheetBody>#filmPanel,#toolSheetBody>#effectsPanel{margin:8px 0}
+#toolSheetBody .panel{display:block!important}
+#toolSheetBody .panel[hidden],#toolSheetBody [hidden]{display:none!important}
+#toolSheetBody .panel>summary{padding:12px 8px}
+#toolSheetBody .panelContent{padding:10px 5px 14px}
+#toolSheetBody .panelContent>h2{display:none}
+#toolSheetBody .panel:not([open]) .panelContent{display:none}
+#toolSheetBody .panel[open] .panelContent{display:block}
+#toolSheetBody .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#toolSheetBody input[type=range]{min-height:28px}
+#toolSheetBody .row{row-gap:9px}
+#toolSheetBody #filmPanel,#toolSheetBody #effectsPanel{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+#toolSheetBody #filmPanel h2,#toolSheetBody #effectsPanel h2{display:block;font-size:12px;color:var(--gold)}
+#sheetClose{border:0;background:#303744;border-radius:9px;padding:8px 12px}
+@media(min-width:760px){
+ #editorDock{left:50%;right:auto;transform:translateX(-50%);width:min(700px,94vw);border:1px solid #39414e;border-radius:16px 16px 0 0}
+ #toolSheetCard{width:min(760px,100%);margin:0 auto}
+}
+
+/* Final compact interaction polish */
+body{padding-bottom:94px}
+.wrap{max-width:980px;padding-top:7px}
+header{padding:8px 13px}
+.stage{position:relative;top:auto;height:clamp(240px,52vh,560px);border-radius:16px;margin-bottom:7px}
+.stage canvas{max-height:50vh}
+.toolbar{padding:5px 0}
+.toolbar:first-of-type{min-height:48px}
+.toolbar:first-of-type label{margin:0}
+#toolSheetBody .panel{border-radius:12px}
+#toolSheetBody .panelContent{display:block!important}
+#toolSheetBody #filmPanel:not([hidden]),#toolSheetBody #effectsPanel:not([hidden]){display:block}
+#toolSheetBody #filmPanel[hidden],#toolSheetBody #effectsPanel[hidden]{display:none!important}
+#toolSheetBody .panel>summary{display:none}
+#toolSheetBody .panelContent{border:0;padding:4px 2px 12px}
+#quickActions button{flex:1 1 auto}
+@media(min-width:760px){.stage{height:55vh}.stage canvas{max-height:53vh}}
+
+
+/* Single-screen editor: controls are hidden until a dock category is opened. */
+body{padding-bottom:86px;overflow-x:hidden}
+.wrap{padding-bottom:10px}
+.wrap>.panel{display:none!important}
+.stage{position:relative;top:auto;height:clamp(250px,54vh,560px);max-height:none;margin:6px 0 10px}
+.stage canvas{max-height:52vh}
+.toolbar{overflow:visible}
+#editorDock{position:fixed;left:0;right:0;bottom:0;z-index:80;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));background:#171b23;border-top:1px solid var(--line)}
+#editorDock button{min-width:0;padding:7px 1px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:#cbd2dc}
+#editorDock button .dockIcon{font-size:18px;line-height:20px}
+#editorDock button.active{background:#3a3022;color:var(--gold)}
+#toolSheet{position:fixed;inset:0;z-index:75;display:none;align-items:flex-end;background:#0009}
+#toolSheet.open{display:flex}
+#toolSheetCard{width:100%;max-height:min(46vh,440px);overflow:auto;background:#171b23;border:1px solid #39414e;border-radius:18px 18px 0 0;padding:10px 12px calc(16px + env(safe-area-inset-bottom))}
+#toolSheetHead{position:sticky;top:-10px;z-index:5;display:flex;justify-content:space-between;align-items:center;background:#171b23;padding:7px 0 11px;border-bottom:1px solid var(--line)}
+#toolSheetTitle{font-weight:800;color:var(--gold)}
+#toolSheetBody>.panel{display:block!important;margin:8px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+#toolSheetBody .panel[hidden]{display:none!important}
+#toolSheetBody .panelContent{display:block!important;border:0;padding:2px}
+#toolSheetBody .panelContent>h2{display:none}
+#toolSheetBody #filmPanel:not([hidden]),#toolSheetBody #effectsPanel:not([hidden]){display:block}
+#toolSheetBody .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#sheetClose{padding:8px 12px}
+@media(min-width:760px){#editorDock{left:50%;right:auto;transform:translateX(-50%);width:min(760px,96vw);border:1px solid var(--line);border-radius:16px 16px 0 0}#toolSheetCard{width:min(760px,100%);margin:0 auto}}
+ 
+/* Warm light theme and application preferences */
+:root[data-theme="warm"]{--bg:#eee9df;--panel:#faf7f0;--line:#ddd3c4;--gold:#b58a52;--muted:#82796d}
+:root[data-theme="warm"] body{color:#37332d;background:var(--bg)}
+:root[data-theme="warm"] header{background:#f8f4ec;color:#37332d;box-shadow:0 2px 10px #55432a12}
+:root[data-theme="warm"] .stage{background:#e2dbcf;border-color:#d5caba;box-shadow:0 5px 18px #6d5a3a18}
+:root[data-theme="warm"] button,:root[data-theme="warm"] .btn{background:#eee7dc;color:#40382e;border-color:#d9cdbd}
+:root[data-theme="warm"] .primary{background:var(--gold)!important;color:#fff!important;border-color:var(--gold)!important}
+:root[data-theme="warm"] input[type=text],:root[data-theme="warm"] input[type=number],:root[data-theme="warm"] select,:root[data-theme="warm"] textarea{background:#fffdf8;color:#38332d;border-color:#d9cdbd}
+:root[data-theme="warm"] label{color:#50483e}
+:root[data-theme="warm"] .layer{background:#eee8de}
+:root[data-theme="warm"] #editorDock{background:rgba(249,245,237,.97);border-color:#d9cdbd;box-shadow:0 -5px 20px #57472a12}
+:root[data-theme="warm"] #editorDock button{color:#655b4e}
+:root[data-theme="warm"] #editorDock button.active{background:#e9ddca;color:#805d32}
+:root[data-theme="warm"] #toolSheet{background:#4c413355}
+:root[data-theme="warm"] #toolSheetCard,:root[data-theme="warm"] #toolSheetHead{background:#faf7f0;border-color:#ddd3c4;color:#37332d}
+:root[data-theme="warm"] #toolSheetTitle{color:var(--gold)}
+:root[data-theme="warm"] #sheetClose{background:#eee7dc;color:#40382e}
+:root[data-theme="warm"] #toolSheetBody>.panel{background:#f5f0e7;border-color:#ddd3c4}
+:root[data-theme="warm"] #quickActions{border-color:#ddd3c4!important}
+:root[data-theme="warm"] .hint,:root[data-theme="warm"] small{color:#82796d}
+body.hide-hints .hint{display:none!important}
+:root[data-theme="warm"] input[type=range]{accent-color:var(--gold)}
+:root[data-theme="warm"] #appSettingsCard{background:#faf7f0;color:#37332d;border-color:#ddd3c4}
+:root[data-theme="warm"] .settingsSection{background:#f3eee5;border-color:#e1d7c8}
+:root[data-theme="warm"] .settingsSection h3{color:#755735}
+:root[data-theme="warm"] .settingsNav button{background:#eee7dc;color:#51483d}
+:root[data-theme="warm"] .settingsNav button.active{background:#e5d7c1;color:#684a28}
+:root[data-theme="dark"]{--bg:#111318;--panel:#1b1f28;--line:#303744;--gold:#e6b86a;--muted:#9da7b6}
+:root[data-theme="dark"] body{color:#f6f7f9}
+#topMenuButton{width:38px;height:38px;padding:0;border-radius:12px;font-size:22px;line-height:1}
+#appSettings{position:fixed;inset:0;z-index:120;background:#16130f88;display:none;align-items:flex-start;justify-content:center;padding: max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+#appSettings.open{display:flex}
+#appSettingsCard{width:min(680px,100%);max-height:calc(100dvh - 24px);overflow:auto;background:#1b1f28;color:#f6f7f9;border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 18px 60px #0005}
+#appSettingsHead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-14px;z-index:4;background:inherit;padding:6px 0 12px;border-bottom:1px solid var(--line)}
+#appSettingsHead h2{font-size:16px;margin:0}
+.settingsNav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:12px 0}
+.settingsNav button{white-space:normal;min-height:42px}
+.settingsNav button.active{background:#3a3022;color:var(--gold);border-color:var(--gold)}
+.settingsPage{display:none}.settingsPage.active{display:block}
+.settingsSection{border:1px solid var(--line);border-radius:13px;padding:12px;margin:8px 0;background:var(--panel)}
+.settingsSection h3{font-size:12px;letter-spacing:.04em;margin:0 0 8px;color:var(--gold)}
+.settingsSection p{margin:4px 0 10px}
+.settingsField{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap}
+.settingsField>span:first-child{flex:1;min-width:140px}
+.settingsField select{min-width:145px}
+.settingsToggle{display:flex;align-items:center;gap:8px;justify-content:flex-start;margin:10px 0}
+.settingsToggle input{width:18px;height:18px;accent-color:var(--gold)}
+:root[data-density="compact"] #appSettingsCard{padding:10px}
+:root[data-density="compact"] .settingsSection{padding:9px;margin:6px 0}
+:root[data-density="comfortable"] .settingsSection{padding:16px;margin:11px 0}
+@media(min-width:760px){#appSettings{align-items:center}#appSettingsCard{max-height:88vh}}
+
+
+/* Warm Light is the actual first-launch UI, including elements with legacy dark colors. */
+html[data-theme="warm"]{color-scheme:light;--bg:#eee9df;--panel:#faf7f0;--line:#ddd3c4;--gold:#b58a52;--muted:#82796d}
+html[data-theme="warm"] body{background:#eee9df!important;color:#37332d!important}
+html[data-theme="warm"] header{background:#f8f4ec!important;color:#37332d!important;border-color:#ddd3c4!important}
+html[data-theme="warm"] .stage{background:#e2dbcf!important;border-color:#d5caba!important;box-shadow:0 5px 18px #6d5a3a18!important}
+html[data-theme="warm"] button,html[data-theme="warm"] .btn{background:#eee7dc;color:#40382e;border-color:#d9cdbd}
+html[data-theme="warm"] .primary{background:#b58a52!important;color:#fff!important;border-color:#b58a52!important}
+html[data-theme="warm"] .panel{background:#faf7f0!important;border-color:#ddd3c4!important;color:#37332d}
+html[data-theme="warm"] .panel>summary{color:#8b673c}
+html[data-theme="warm"] .panelContent{border-color:#e1d7c8}
+html[data-theme="warm"] label{color:#50483e}
+html[data-theme="warm"] input[type=text],html[data-theme="warm"] input[type=number],html[data-theme="warm"] select,html[data-theme="warm"] textarea{background:#fffdf8;color:#38332d;border-color:#d9cdbd}
+html[data-theme="warm"] .layer{background:#eee8de!important;color:#40382e;border:1px solid #ddd3c4}
+html[data-theme="warm"] .toolbar{scrollbar-color:#c9bba7 transparent}
+html[data-theme="warm"] #editorDock{background:rgba(249,245,237,.98)!important;border-color:#d9cdbd!important;box-shadow:0 -5px 20px #57472a12}
+html[data-theme="warm"] #editorDock button{background:transparent!important;color:#655b4e;border-color:transparent}
+html[data-theme="warm"] #editorDock button.active{background:#e9ddca!important;color:#805d32!important}
+html[data-theme="warm"] #toolSheet{background:#4c413355}
+html[data-theme="warm"] #toolSheetCard,html[data-theme="warm"] #toolSheetHead{background:#faf7f0!important;border-color:#ddd3c4!important;color:#37332d}
+html[data-theme="warm"] #toolSheetTitle{color:#9b7444}
+html[data-theme="warm"] #sheetClose{background:#eee7dc!important;color:#40382e}
+html[data-theme="warm"] #toolSheetBody>.panel{background:#f5f0e7!important;border-color:#ddd3c4!important}
+html[data-theme="warm"] #toolSheetBody #filmPanel,html[data-theme="warm"] #toolSheetBody #effectsPanel{background:#f5f0e7!important;color:#37332d}
+html[data-theme="warm"] #appSettingsCard{background:#faf7f0!important;color:#37332d!important;border-color:#ddd3c4!important}
+html[data-theme="warm"] .settingsSection{background:#f3eee5!important;border-color:#e1d7c8!important}
+html[data-theme="warm"] .settingsSection h3{color:#755735}
+html[data-theme="warm"] .settingsNav button{background:#eee7dc!important;color:#51483d!important}
+html[data-theme="warm"] .settingsNav button.active{background:#e5d7c1!important;color:#684a28!important}
+html[data-theme="warm"] .hint,html[data-theme="warm"] small{color:#82796d}
+html[data-theme="warm"] input[type=range]{accent-color:#b58a52}
+
+/* Warm Light complete surface palette */
+html[data-theme="warm"]{color-scheme:light;--bg:#eee9df;--panel:#faf7f0;--line:#ddd3c4;--gold:#b58a52;--muted:#82796d}
+html[data-theme="warm"] body{background:#eee9df!important;color:#37332d!important}
+html[data-theme="warm"] header{background:#f8f4ec!important;color:#37332d!important;border-color:#ddd3c4!important}
+html[data-theme="warm"] .stage{background:#e2dbcf!important;border-color:#d5caba!important;box-shadow:0 5px 18px #6d5a3a18!important}
+html[data-theme="warm"] button,html[data-theme="warm"] .btn{background:#eee7dc;color:#40382e;border-color:#d9cdbd}
+html[data-theme="warm"] .primary{background:#b58a52!important;color:#fff!important;border-color:#b58a52!important}
+html[data-theme="warm"] .panel{background:#faf7f0!important;border-color:#ddd3c4!important;color:#37332d!important}
+html[data-theme="warm"] .panel>summary{color:#8b673c!important}
+html[data-theme="warm"] .panelContent{border-color:#e1d7c8!important}
+html[data-theme="warm"] label{color:#50483e!important}
+html[data-theme="warm"] input[type=text],html[data-theme="warm"] input[type=number],html[data-theme="warm"] select,html[data-theme="warm"] textarea{background:#fffdf8!important;color:#38332d!important;border-color:#d9cdbd!important}
+html[data-theme="warm"] .layer{background:#eee8de!important;color:#40382e!important;border:1px solid #ddd3c4!important}
+html[data-theme="warm"] #editorDock{background:rgba(249,245,237,.98)!important;border-color:#d9cdbd!important;box-shadow:0 -5px 20px #57472a12!important}
+html[data-theme="warm"] #editorDock button{background:transparent!important;color:#655b4e!important;border-color:transparent!important}
+html[data-theme="warm"] #editorDock button.active{background:#e9ddca!important;color:#805d32!important}
+html[data-theme="warm"] #toolSheet{background:#4c413355!important}
+html[data-theme="warm"] #toolSheetCard,html[data-theme="warm"] #toolSheetHead{background:#faf7f0!important;border-color:#ddd3c4!important;color:#37332d!important}
+html[data-theme="warm"] #toolSheetTitle{color:#9b7444!important}
+html[data-theme="warm"] #sheetClose{background:#eee7dc!important;color:#40382e!important}
+html[data-theme="warm"] #toolSheetBody>.panel,html[data-theme="warm"] #toolSheetBody #filmPanel,html[data-theme="warm"] #toolSheetBody #effectsPanel{background:#f5f0e7!important;border-color:#ddd3c4!important;color:#37332d!important}
+html[data-theme="warm"] #appSettingsCard{background:#faf7f0!important;color:#37332d!important;border-color:#ddd3c4!important}
+html[data-theme="warm"] .settingsSection{background:#f3eee5!important;border-color:#e1d7c8!important}
+html[data-theme="warm"] .settingsSection h3{color:#755735!important}
+html[data-theme="warm"] .settingsNav button{background:#eee7dc!important;color:#51483d!important}
+html[data-theme="warm"] .settingsNav button.active{background:#e5d7c1!important;color:#684a28!important}
+html[data-theme="warm"] .hint,html[data-theme="warm"] small{color:#82796d!important}
+html[data-theme="warm"] input[type=range]{accent-color:#b58a52!important}
+/* Classic Blue restoration: original cool navy workspace with blue controls. */
+html[data-theme="classic"]{color-scheme:dark;--bg:#101b2b;--panel:#17263b;--line:#2b405d;--gold:#5798dc;--muted:#9aabc0}
+html[data-theme="classic"] body{background:#101b2b!important;color:#edf4fc!important}
+html[data-theme="classic"] header{background:#14243a!important;color:#edf4fc!important;border-color:#2b405d!important}
+html[data-theme="classic"] .stage{background:#0b1523!important;border-color:#2b405d!important;box-shadow:0 5px 18px #0007!important}
+html[data-theme="classic"] button,html[data-theme="classic"] .btn{background:#203550!important;color:#eaf3ff!important;border-color:#365477!important}
+html[data-theme="classic"] button.primary,html[data-theme="classic"] .primary{background:#347fc4!important;color:#fff!important;border-color:#4b94d8!important}
+html[data-theme="classic"] .panel,html[data-theme="classic"] #toolSheetBody>.panel{background:#17263b!important;border-color:#2b405d!important;color:#edf4fc!important}
+html[data-theme="classic"] .panel>summary,html[data-theme="classic"] #toolSheetTitle{color:#75b4f3!important}
+html[data-theme="classic"] .panelContent{border-color:#2b405d!important}
+html[data-theme="classic"] label{color:#d7e4f4!important}
+html[data-theme="classic"] input[type=text],html[data-theme="classic"] input[type=number],html[data-theme="classic"] select,html[data-theme="classic"] textarea{background:#101b2b!important;color:#edf4fc!important;border-color:#365477!important}
+html[data-theme="classic"] .layer{background:#101b2b!important;color:#edf4fc!important;border:1px solid #2b405d!important}
+html[data-theme="classic"] #editorDock{background:rgba(16,27,43,.98)!important;border-color:#2b405d!important;box-shadow:0 -5px 20px #0006!important}
+html[data-theme="classic"] #editorDock button{background:transparent!important;color:#c3d3e6!important}
+html[data-theme="classic"] #editorDock button.active{background:#203e60!important;color:#8bc1fb!important}
+html[data-theme="classic"] #toolSheet{background:#0009!important}
+html[data-theme="classic"] #toolSheetCard,html[data-theme="classic"] #toolSheetHead{background:#17263b!important;border-color:#2b405d!important;color:#edf4fc!important}
+html[data-theme="classic"] #sheetClose{background:#203550!important;color:#edf4fc!important}
+html[data-theme="classic"] #toolSheetBody #filmPanel,html[data-theme="classic"] #toolSheetBody #effectsPanel{background:#17263b!important;color:#edf4fc!important;border-color:#2b405d!important}
+html[data-theme="classic"] #appSettingsCard{background:#17263b!important;color:#edf4fc!important;border-color:#2b405d!important}
+html[data-theme="classic"] .settingsSection{background:#132238!important;border-color:#2b405d!important}
+html[data-theme="classic"] .settingsSection h3{color:#75b4f3!important}
+html[data-theme="classic"] .settingsNav button{background:#203550!important;color:#dceaff!important}
+html[data-theme="classic"] .settingsNav button.active{background:#28517b!important;color:#fff!important}
+html[data-theme="classic"] .hint,html[data-theme="classic"] small{color:#9aabc0!important}
+html[data-theme="classic"] input[type=range]{accent-color:#5798dc!important}
+</style><style id="previewNotice">#previewNoticeBar{position:relative;z-index:200;background:#dce9f8;color:#17324f;text-align:center;padding:7px 10px;font:600 12px system-ui;border-bottom:1px solid #b8cde4}html[data-theme="dark"] #previewNoticeBar{background:#22364c;color:#e8f2ff}</style></head><body><div id="previewNoticeBar">MODE PREVIEW · Coba fitur di sini — perubahan tidak membuat APK otomatis.</div>
+<header><div><h1>FotoStudio <span style="color:var(--gold)">PRO+</span></h1><small>Creative photo workstation · v2</small></div><button id="topMenuButton" type="button" aria-label="Pengaturan">⋮</button></header>
+<div class="wrap">
+<div class="stage" id="stage"><div class="empty" id="empty">Pilih foto untuk mulai berkarya</div><canvas id="canvas" hidden></canvas></div>
+<div class="toolbar">
+<label class="btn primary photoPicker">＋ Foto<input id="photoFile" class="photoPickerInput" type="file" accept="image/*"></label>
+<label class="btn" for="overlayFile">＋ Layer foto</label><input id="overlayFile" type="file" accept="image/*">
+<button onclick="toggleFilmLooks()">Film Simulation</button><button onclick="openEffects()">Effects Studio</button><button onclick="addText()">Teks</button><button onclick="addSticker()">Stiker</button><button onclick="toggleDraw()">Kuas</button>
+<button onclick="cropSquare()">Crop 1:1</button><button onclick="rotate()">Putar</button><button onclick="flip()">Flip</button>
+</div>
+<div class="toolbar"><button onclick="undo()">↶ Undo</button><button onclick="redo()">↷ Redo</button><button onclick="toggleCompare()">Before / After</button><button onclick="resetAdjust()">Reset warna</button><button onclick="resetAllEdits()">Reset semua edit</button><button class="primary" onclick="save('image/jpeg')">Ekspor JPG</button><button onclick="save('image/png')">Ekspor PNG</button></div>
+<div class="panel" id="filmPanel" hidden><div class="row" style="justify-content:space-between"><h2>FILM SIMULATION & SOCIAL LOOKS</h2><button onclick="toggleFilmLooks(false)">Tutup ✕</button></div><p class="hint">Pilih gaya warna. Semua look adalah interpretasi kreatif, bukan preset resmi kamera atau filter milik platform.</p><label><span>Filter strength</span><span id="filterStrengthValue">100%</span></label><input id="filterStrength" type="range" min="0" max="100" value="100"><div class="grid" id="presets"></div></div>
+<div class="panel" id="effectsPanel" hidden><div class="row" style="justify-content:space-between"><h2>EFFECTS STUDIO</h2><button onclick="closeEffects()">Tutup ✕</button></div><p class="hint">Efek kreatif untuk foto. Pilih efek, atur intensitas, arah, ukuran, dan perpaduan.</p><div class="grid" id="effectChoices"></div><label><span>Intensity</span><span id="fxIntensityValue">55</span></label><input id="fxIntensity" type="range" min="0" max="100" value="55"><label><span>Direction</span><span id="fxDirectionValue">0°</span></label><input id="fxDirection" type="range" min="0" max="359" value="0"><label><span>Size</span><span id="fxSizeValue">50</span></label><input id="fxSize" type="range" min="5" max="100" value="50"><label><span>Blend</span><span id="fxBlendValue">70</span></label><input id="fxBlend" type="range" min="0" max="100" value="70"><div class="row"><button onclick="resetEffect()">Reset effect</button><button onclick="clearEffect()">Remove effect</button></div><p class="hint" id="fxDescription">Pilih efek untuk melihat deskripsi.</p></div><div class="panel" id="perspectivePanel"><h2>PERSPECTIVE & LENS GEOMETRY</h2><p class="hint">Transformasi perspektif affine sederhana untuk koreksi kemiringan horizontal/vertikal. Bukan koreksi lensa berbasis profil kamera.</p><label><span>Horizontal skew</span><span id="perspectiveXValue">0</span></label><input id="perspectiveX" type="range" min="-20" max="20" value="0"><label><span>Vertical skew</span><span id="perspectiveYValue">0</span></label><input id="perspectiveY" type="range" min="-20" max="20" value="0"><button onclick="resetPerspective()">Reset geometry</button></div><div class="panel" id="geometryPanel"><h2>CROP & GEOMETRY</h2><p class="hint">Potong foto dengan rasio umum untuk feed, portrait, landscape, dan story.</p><div class="grid"><button onclick="cropRatio(1,1)">1:1 Square</button><button onclick="cropRatio(4,5)">4:5 Portrait</button><button onclick="cropRatio(3,2)">3:2 Photo</button><button onclick="cropRatio(16,9)">16:9 Wide</button><button onclick="cropRatio(9,16)">9:16 Story</button><button onclick="cropRatio(5,4)">5:4 Classic</button></div></div><div class="panel" id="detailPanel"><h2>PRO DETAIL & RETOUCH</h2><p class="hint">Kontrol detail dan tonal tambahan untuk finishing foto.</p><div id="detailControls"></div></div><div class="panel" id="colorGradePanel"><h2>ADVANCED COLOR GRADING</h2><p class="hint">Vibrance, tint, split toning, dan kontrol kanal warna.</p><div id="gradeControls"></div></div><div class="panel"><h2>LIGHT & COLOR</h2><div id="controls"></div></div>
+<div class="panel"><h2>LAYERS · OBJECTS</h2><div class="row"><button onclick="moveLayer(-1)">Naik</button><button onclick="moveLayer(1)">Turun</button><button onclick="deleteLayer()">Hapus layer</button><label class="pill">Opacity <input id="opacity" type="range" min="0" max="100" value="100" oninput="setOpacity(this.value)"></label><label>Blend mode <select id="layerBlend" onchange="setBlend(this.value)"><option value="source-over">Normal</option><option value="multiply">Multiply</option><option value="screen">Screen</option><option value="overlay">Overlay</option><option value="darken">Darken</option><option value="lighten">Lighten</option><option value="color-dodge">Color Dodge</option><option value="color-burn">Color Burn</option><option value="soft-light">Soft Light</option><option value="hard-light">Hard Light</option><option value="difference">Difference</option><option value="exclusion">Exclusion</option></select></label></div><div id="layers"></div><p class="hint">Pilih layer untuk mengatur objek. Geser objek teks/stiker/layer foto langsung di kanvas. Layer foto dan objek dapat ditumpuk.</p></div>
+<div class="panel"><h2>BRUSH & TEXT</h2><div class="row"><label>Warna <input id="brushColor" type="color" value="#ffffff"></label><label>Ukuran <input id="brushSize" type="range" min="1" max="60" value="8"></label><button onclick="addText()">Tambah teks</button><button onclick="addSticker()">Tambah stiker</button></div><p class="hint">Kuas menggambar pada layer baru. Fitur hapus tersedia dengan memilih layer lalu menghapusnya.</p></div>
+<div class="panel"><h2>IMPORT 3D LUT (.CUBE)</h2><div class="row"><label class="btn" for="lutFile">Pilih LUT .cube</label><input id="lutFile" type="file" accept=".cube,text/plain"><button onclick="clearLut()">Lepas LUT</button></div><p id="lutStatus" class="hint">Belum ada LUT dimuat. LUT diproses saat ekspor.</p></div>
+<div class="panel" id="curvesPanel"><h2>RGB CURVES & LOCAL LIGHT</h2><p class="hint">Kontrol kurva tonal per kanal melalui black point, midtone, dan white point. Brush Dodge/Burn adalah simulasi lokal non-destruktif berbasis layer.</p><div id="curveControls"></div><div class="row"><button onclick="setBrushMode('dodge')">Dodge brush</button><button onclick="setBrushMode('burn')">Burn brush</button><button onclick="setBrushMode('clone')">Clone stamp</button><button onclick="setBrushMode('off')">Brush off</button></div><p class="hint">Atur ukuran dan opacity kuas pada panel Brush & Text.</p></div><div class="panel" id="tonePanel"><h2>TONE CURVE & HSL COLOR MIXER</h2><p class="hint">Kontrol tonal global dan campuran warna per rentang. Perubahan diterapkan saat preview dan ekspor.</p><div id="toneControls"></div><div id="hslControls"></div></div>
+<div class="panel" id="proToolsPanel"><h2>PRO TRANSFORM & BRUSH</h2><label><span>Straighten / Horizon</span><span id="straightValue">0°</span></label><input id="straighten" type="range" min="-15" max="15" step="0.1" value="0"><div class="row"><button onclick="setBrushMode('paint')">Brush Paint</button><button onclick="setBrushMode('erase')">Brush Erase</button><button onclick="setBrushMode('off')">Brush Off</button><span id="brushModeLabel" class="hint">Mode: off</span></div><p class="hint">Erase menghapus piksel dari hasil komposit di area sapuan. Gunakan undo untuk membatalkan.</p></div>
+<div class="panel" id="batchPanel"><h2>BATCH EXPORT</h2><p class="hint">Terapkan preset dan penyesuaian aktif ke banyak foto sekaligus. Setiap foto diekspor terpisah.</p><label class="btn" for="batchFiles">Pilih banyak foto</label><input id="batchFiles" type="file" accept="image/*" multiple><div class="row"><button class="primary" onclick="runBatchExport()">Export semua foto</button><span class="hint" id="batchStatus">Belum ada foto batch.</span></div></div><div class="panel" id="exportPanel"><h2>EXPORT CONTROL</h2><div class="row"><label>Format <select id="exportFormat"><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option><option value="image/tiff">TIFF (RGB)</option><option value="image/gif">GIF (still image)</option><option value="image/heic">HEIF / HEIC (Android 11+)</option></select></label><label>Quality <input id="exportQuality" type="range" min="50" max="100" value="94"></label><span id="exportQualityValue" class="hint">94%</span></div><label><span>Output width (px, 0 = original)</span><input id="exportWidth" type="number" min="0" max="12000" value="0" style="width:110px"></label><button class="primary" onclick="exportAdvanced()">Export with settings</button><p class="hint">JPEG/WebP lossy; PNG/TIFF lossless; GIF diekspor sebagai gambar statis 256 warna; HEIC memakai encoder Android 11+.</p></div>
+<div class="panel" id="projectPanel"><h2>PROJECT WORKSPACE</h2><p class="hint">Simpan proyek edit agar layer dan pengaturan dapat dilanjutkan nanti. File proyek FotoStudio menggunakan format .fsp.</p><div class="row"><button onclick="saveProject()">Save project (.fsp)</button><label class="btn" for="projectFile">Open project</label><input id="projectFile" type="file" accept=".fsp,.json,application/json" hidden><button onclick="exportLayeredPreview()">Export flattened preview</button></div><p class="hint" id="projectStatus">Proyek tersimpan lokal di perangkat; file .fsp bukan format PSD.</p></div><div class="panel" id="presetManager"><h2>PRESET MANAGER</h2><p class="hint">Simpan dan muat kombinasi pengaturan warna serta look sebagai preset lokal di perangkat ini.</p><div class="row"><button onclick="saveUserPreset()">Simpan preset</button><select id="userPresetList"><option value="">Pilih preset tersimpan</option></select><button onclick="loadUserPreset()">Muat preset</button><button onclick="deleteUserPreset()">Hapus preset</button></div><p class="hint" id="userPresetStatus">Preset tersimpan di penyimpanan browser aplikasi.</p></div><div class="panel"><h2>WORKFLOW</h2><p class="hint">Editor berbasis kanvas dengan layer objek, teks, stiker, kuas, crop persegi, transformasi, preset, penyesuaian tonal, LUT 3D, undo/redo, serta ekspor gambar. Simpan hasil ke galeri lewat tombol ekspor.</p></div>
+</div>
+
+<div id="toolSheet" aria-hidden="true"><div id="toolSheetCard"><div id="toolSheetHead"><span id="toolSheetTitle">Light</span><button id="sheetClose" type="button">Tutup ✕</button></div><div id="toolSheetBody"></div><div id="quickActions" class="row" style="padding:12px 0;border-top:1px solid var(--line)"><button onclick="undo()">↶ Undo</button><button onclick="redo()">↷ Redo</button><button onclick="toggleCompare()">Before / After</button><button onclick="resetAdjust()">Reset warna</button><button onclick="resetAllEdits()">Reset semua</button><button class="primary" onclick="save('image/jpeg')">Ekspor JPG</button><button onclick="save('image/png')">PNG</button></div></div></div>
+<div id="appSettings" aria-hidden="true" onclick="if(event.target===this)closeAppSettings()"><div id="appSettingsCard" role="dialog" aria-modal="true" aria-label="Pengaturan FotoStudio"><div id="appSettingsHead"><div><h2>Pengaturan aplikasi</h2><small>Atur pengalaman FotoStudio Pro+</small></div><button type="button" onclick="closeAppSettings()">Tutup ✕</button></div>
+<nav class="settingsNav" aria-label="Kategori pengaturan"><button type="button" class="active" data-settings-page="appearance">Tampilan</button><button type="button" data-settings-page="preferences">Preferensi</button><button type="button" data-settings-page="editor">Editor</button><button type="button" data-settings-page="export">Ekspor</button><button type="button" data-settings-page="storage">Penyimpanan</button><button type="button" data-settings-page="about">Tentang</button></nav>
+<section class="settingsPage active" data-settings-content="appearance">
+<div class="settingsSection"><h3>GAYA TAMPILAN</h3><label class="settingsField"><span>Tema aplikasi</span><select id="prefTheme"><option value="classic">Classic Blue · tampilan awal</option><option value="dark">Dark</option><option value="warm">Warm Light</option></select></label><label class="settingsField"><span>Warna aksen</span><select id="prefAccent"><option value="champagne">Champagne</option><option value="sage">Sage Green</option><option value="terracotta">Terracotta</option><option value="blue">Dusty Blue</option><option value="plum">Soft Plum</option></select></label><label class="settingsField"><span>Kepadatan tampilan</span><select id="prefDensity"><option value="comfortable">Nyaman</option><option value="compact">Ringkas</option></select></label><label class="settingsField"><span>Latar area foto</span><select id="prefCanvas"><option value="warm">Warm Grey</option><option value="dark">Dark</option><option value="light">Light</option><option value="checker">Checkerboard</option></select></label></div>
+<div class="settingsSection"><h3>KENYAMANAN</h3><label class="settingsToggle"><input id="prefHints" type="checkbox" checked><span>Tampilkan petunjuk kecil di panel</span></label><p class="hint">Pengaturan tampilan diterapkan langsung dan disimpan di perangkat ini.</p></div></section>
+<section class="settingsPage" data-settings-content="preferences"><div class="settingsSection"><h3>PREFERENSI UMUM</h3><label class="settingsToggle"><input id="prefConfirmReset" type="checkbox" checked><span>Konfirmasi sebelum reset semua edit</span></label><label class="settingsToggle"><input id="prefRestoreLast" type="checkbox" checked><span>Ingat pilihan tema dan preferensi terakhir</span></label><label class="settingsToggle"><input id="prefCompareOriginal" type="checkbox"><span>Mulai mode Before / After dari foto asli</span></label><p class="hint">Preferensi berlaku untuk aplikasi pada perangkat ini.</p></div><div class="settingsSection"><h3>ALUR KERJA</h3><label class="settingsField"><span>Perilaku setelah memilih foto</span><select id="prefAfterImport"><option value="stay">Tetap di layar utama</option><option value="light">Buka Light & Color</option><option value="film">Buka Film Simulation</option></select></label><label class="settingsField"><span>Format nama file</span><select id="prefFilename"><option value="timestamp">FotoStudio + tanggal</option><option value="simple">FotoStudio + nomor</option></select></label></div></section>
+<section class="settingsPage" data-settings-content="editor"><div class="settingsSection"><h3>AREA KERJA</h3><label class="settingsField"><span>Rasio area preview</span><select id="prefPreview"><option value="fit">Menyesuaikan layar</option><option value="square">Kotak</option><option value="wide">Landscape</option></select></label><label class="settingsField"><span>Posisi panel alat</span><select id="prefPanelPosition"><option value="bottom">Panel dari bawah</option><option value="center">Panel di tengah</option></select></label><label class="settingsToggle"><input id="prefKeepPanel" type="checkbox" checked><span>Tetap buka kategori alat setelah memilih kontrol</span></label></div><div class="settingsSection"><h3>TOOLS CEPAT</h3><p class="hint">Undo, Redo, Before / After, Reset, dan Ekspor tersedia di bagian bawah panel alat. Impor foto tersedia dari tombol Foto di dock bawah.</p><button type="button" onclick="closeAppSettings();openEffects()">Buka Effects Studio</button></div></section>
+<section class="settingsPage" data-settings-content="export"><div class="settingsSection"><h3>PENGATURAN EKSPOR DEFAULT</h3><label class="settingsField"><span>Format default</span><select id="prefExportFormat"><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></label><label class="settingsField"><span>Kualitas gambar</span><input id="prefExportQuality" type="range" min="50" max="100" value="94" style="max-width:180px"><output id="prefExportQualityValue">94%</output></label><label class="settingsField"><span>Lebar output</span><select id="prefExportWidth"><option value="0">Ukuran asli</option><option value="2048">2048 px</option><option value="3000">3000 px</option><option value="4096">4096 px</option></select></label><p class="hint">JPEG dan WebP memakai kompresi; PNG mempertahankan kualitas tanpa kompresi lossy.</p><button type="button" class="primary" onclick="applyExportPreferences()">Terapkan ke kontrol ekspor</button></div></section>
+<section class="settingsPage" data-settings-content="storage"><div class="settingsSection"><h3>DATA LOKAL</h3><p class="hint">Preset pengguna dan preferensi disimpan di penyimpanan lokal aplikasi. File proyek .fsp disimpan saat lu menekan Save Project.</p><button type="button" onclick="closeAppSettings();document.getElementById('projectPanel')?.scrollIntoView({behavior:'smooth'})">Buka Project Workspace</button></div><div class="settingsSection"><h3>KELOLA PREFERENSI</h3><button type="button" onclick="resetAppPreferences()">Kembalikan pengaturan aplikasi ke default</button></div></section>
+<section class="settingsPage" data-settings-content="about"><div class="settingsSection"><h3>FOTOSTUDIO PRO+</h3><p>Creative photo workstation untuk pengolahan foto, film looks, efek, layer, retouch, dan ekspor.</p><p class="hint">Versi antarmuka: 2.0.51 · Build aplikasi mengikuti nomor rilis GitHub.</p><p class="hint">Catatan: dukungan format dan fitur bergantung pada kemampuan Android WebView dan perangkat.</p></div></section>
+<div class="row" style="justify-content:flex-end;padding-top:10px"><button type="button" onclick="resetAppPreferences()">Reset preferensi</button><button type="button" class="primary" onclick="saveAppPreferences()">Simpan pengaturan</button></div>
+</div></div>
+<nav id="editorDock" aria-label="Menu editor">
+<button data-tab="photo"><span class="dockIcon">＋</span>Foto</button><button data-tab="light"><span class="dockIcon">☼</span>Light</button><button data-tab="color"><span class="dockIcon">◉</span>Color</button><button data-tab="film"><span class="dockIcon">▧</span>Film</button><button data-tab="effects"><span class="dockIcon">✧</span>Effects</button><button data-tab="detail"><span class="dockIcon">⌁</span>Detail</button><button data-tab="layers"><span class="dockIcon">▱</span>Layers</button><button data-tab="more"><span class="dockIcon">•••</span>More</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id),cv=$('canvas'),ctx=cv.getContext('2d',{willReadFrequently:true});let base=null,layers=[],selected=-1,drawMode=false,drawing=false,last=null,rotation=0,flipped=false,lut=null,history=[],future=[],brushMode='off',straightAngle=0;
+const tone={black:0,shadows:0,mid:0,highlights:0,white:0};
+const hslMix={red:0,orange:0,yellow:0,green:0,aqua:0,blue:0,purple:0,magenta:0};
+const hslHue={red:0,orange:0,yellow:0,green:0,aqua:0,blue:0,purple:0,magenta:0};
+const hslLum={red:0,orange:0,yellow:0,green:0,aqua:0,blue:0,purple:0,magenta:0};
+const curves={master:{black:0,mid:0,white:0},red:{black:0,mid:0,white:0},green:{black:0,mid:0,white:0},blue:{black:0,mid:0,white:0}};
+const looks={
+'PROVIA':'contrast(1.02) saturate(1.02)','ASTIA':'contrast(.97) saturate(1.12) brightness(1.03)','VELVIA':'contrast(1.15) saturate(1.48)','CLASSIC CHROME':'contrast(1.12) saturate(.78) sepia(.10)','PRO NEG HI':'contrast(1.17) saturate(.88)','PRO NEG STD':'contrast(.96) saturate(.92)','CLASSIC NEG':'contrast(1.08) saturate(1.18) sepia(.16)','NOSTALGIC NEG':'contrast(.94) saturate(1.1) sepia(.22)','ETERNA':'contrast(.88) saturate(.74)','BLEACH BYPASS':'contrast(1.32) saturate(.68) grayscale(.3)','ACROS':'grayscale(1) contrast(1.25)','REALA ACE':'contrast(1.08) saturate(1.06)','HASSELBLAD':'contrast(1.07) saturate(.94)','SONY':'contrast(1.08) saturate(1.12)','KODAK GOLD':'contrast(1.04) saturate(1.22) sepia(.17)','CANON':'contrast(1.05) saturate(1.1)','LEICA':'contrast(1.18) saturate(.86)',
+'PINTEREST CREAM':'contrast(.94) saturate(.82) sepia(.12) brightness(1.06)',
+'SOFT BEIGE':'contrast(.91) saturate(.72) sepia(.18) brightness(1.08)',
+'MOODY OLIVE':'contrast(1.16) saturate(.78) sepia(.12)',
+'KODAK PORTRA 400':'contrast(.96) saturate(.88) sepia(.07) brightness(1.03)',
+'GOLDEN HOUR':'saturate(1.18) sepia(.20) brightness(1.06)',
+'FUJI SUMMER':'contrast(1.04) saturate(1.12) hue-rotate(-7deg)',
+'PASTEL DREAM':'contrast(.88) saturate(.82) brightness(1.12)',
+'MILK & HONEY':'contrast(.92) saturate(.90) sepia(.16) brightness(1.07)',
+'VINTAGE FADE':'contrast(.82) saturate(.76) sepia(.20) brightness(1.08)',
+'TEAL & ORANGE':'contrast(1.15) saturate(1.18) sepia(.10) hue-rotate(-8deg)',
+'CINEMATIC MATTE':'contrast(1.12) saturate(.82) brightness(.98)',
+'DARK ACADEMIA':'contrast(1.18) saturate(.68) sepia(.22) brightness(.92)',
+'COOL EDITORIAL':'contrast(1.10) saturate(.84) hue-rotate(8deg)',
+'WARM PORTRAIT':'contrast(.98) saturate(1.08) sepia(.12) brightness(1.04)',
+'URBAN STREET':'contrast(1.28) saturate(.88)',
+'JAPANESE SOFT':'contrast(.90) saturate(.82) brightness(1.10) hue-rotate(-5deg)',
+'CYBER NIGHT':'contrast(1.22) saturate(1.35) hue-rotate(18deg)',
+'BLACK & WHITE FILM':'grayscale(1) contrast(1.16)',
+'NOIR FADE':'grayscale(1) contrast(1.08) brightness(1.04) sepia(.08)',
+'FLASH SNAP':'contrast(1.24) saturate(1.06) brightness(1.08)',
+'PORTRAIT SOFT':'contrast(.96) saturate(.94) brightness(1.04)',
+'PORTRAIT GOLD':'contrast(1.02) saturate(1.08) sepia(.13)',
+'PORTRAIT COOL':'contrast(1.04) saturate(.92) hue-rotate(7deg)',
+'EDITORIAL MONO':'grayscale(1) contrast(1.32) brightness(1.02)',
+'MATTE BLACK':'grayscale(1) contrast(.92) brightness(1.08)',
+'NOIR HARD':'grayscale(1) contrast(1.42)',
+'FADED COLOR':'contrast(.84) saturate(.68) brightness(1.07)',
+'SLIDE FILM':'contrast(1.22) saturate(1.2)',
+'CROSS PROCESS':'contrast(1.18) saturate(1.14) hue-rotate(14deg)',
+'LOMO POP':'contrast(1.28) saturate(1.42) vignette(1)',
+'ARCTIC BLUE':'contrast(1.08) saturate(.9) hue-rotate(18deg)',
+'FOREST MOOD':'contrast(1.12) saturate(.86) sepia(.08) hue-rotate(-12deg)',
+'DESERT DUST':'contrast(.98) saturate(.9) sepia(.28)',
+'ROSE FADE':'contrast(.94) saturate(.88) sepia(.12) hue-rotate(-12deg)',
+'LAVENDER HAZE':'contrast(.9) saturate(.94) hue-rotate(22deg) brightness(1.06)',
+'NEON TOKYO':'contrast(1.25) saturate(1.55) hue-rotate(24deg)',
+'90S DIGICAM':'contrast(1.16) saturate(1.2) brightness(1.06)',
+'DISPOSABLE FILM':'contrast(1.12) saturate(1.08) sepia(.08)',
+'FROZEN HIGHLIGHTS':'contrast(1.12) saturate(.82) hue-rotate(14deg)',
+'SUNSET FADE':'contrast(.95) saturate(1.14) sepia(.2) brightness(1.05)',
+'STUDIO CLEAN':'contrast(1.05) saturate(1.02) brightness(1.03)',
+'FOOD VIBRANT':'contrast(1.12) saturate(1.32) brightness(1.02)',
+'PRODUCT LUXE':'contrast(1.18) saturate(.9)',
+'SKIN NATURAL':'contrast(.98) saturate(.96) brightness(1.02)'};
+let preset='PROVIA',filterStrength=100;
+let cloneSource=null;
+let perspectiveX=0,perspectiveY=0;
+let activeEffect='none',fx={intensity:55,direction:0,size:50,blend:70};
+const detail={sharpness:0,clarity:0,dehaze:0,fade:0};
+const grade={vibrance:0,tint:0,shadowHue:220,shadowAmount:0,highlightHue:38,highlightAmount:0,red:0,green:0,blue:0};
+function toggleFilmLooks(force){const p=$('filmPanel');p.hidden=typeof force==='boolean'?!force:!p.hidden;if(!p.hidden)p.scrollIntoView({behavior:'smooth',block:'start'});}const adj={exposure:0,contrast:100,saturation:100,temperature:0,highlights:0,shadows:0,vignette:0,grain:0,blur:0};
+const toneDefs=[['black','Blacks',-100,100],['shadows','Shadows',-100,100],['mid','Midtones',-100,100],['highlights','Highlights',-100,100],['white','Whites',-100,100]];
+Object.keys(curves).forEach(ch=>Object.keys(curves[ch]).forEach(point=>{let id='curve-'+ch+'-'+point,l=document.createElement('label');l.innerHTML='<span>'+ch.toUpperCase()+' '+point+'</span><span id="'+id+'">0</span>';let r=document.createElement('input');r.type='range';r.min=-100;r.max=100;r.value=0;r.oninput=()=>{curves[ch][point]=+r.value;$(id).textContent=r.value;render()};$('curveControls').append(l,r)}));
+toneDefs.forEach(([k,n,min,max])=>{let l=document.createElement('label');l.innerHTML='<span>'+n+'</span><span id="tone-'+k+'">0</span>';let r=document.createElement('input');r.type='range';r.min=min;r.max=max;r.value=0;r.oninput=()=>{tone[k]=+r.value;$('tone-'+k).textContent=r.value;render()};$('toneControls').append(l,r)});
+Object.keys(hslMix).forEach(k=>{[['Saturation',hslMix,'sat'],['Hue',hslHue,'hue'],['Luminance',hslLum,'lum']].forEach(([label,obj,suffix])=>{let id='hsl-'+suffix+'-'+k,l=document.createElement('label');l.innerHTML='<span>'+k.toUpperCase()+' '+label+'</span><span id="'+id+'">0</span>';let r=document.createElement('input');r.type='range';r.min=suffix==='hue'?-180:-100;r.max=suffix==='hue'?180:100;r.value=0;r.oninput=()=>{obj[k]=+r.value;$(id).textContent=r.value;render()};$('hslControls').append(l,r)})});
+$('straighten').oninput=function(){straightAngle=+this.value;$('straightValue').textContent=straightAngle.toFixed(1)+'°';render()};
+['perspectiveX','perspectiveY'].forEach(k=>$(k).oninput=function(){if(k==='perspectiveX')perspectiveX=+this.value;else perspectiveY=+this.value;$(k+'Value').textContent=this.value;render()});
+function resetPerspective(){perspectiveX=0;perspectiveY=0;$('perspectiveX').value=0;$('perspectiveY').value=0;$('perspectiveXValue').textContent='0';$('perspectiveYValue').textContent='0';straightAngle=0;$('straighten').value=0;$('straightValue').textContent='0°';render()}
+$('exportQuality').oninput=function(){$('exportQualityValue').textContent=this.value+'%'};
+$('filterStrength').oninput=function(){filterStrength=+this.value;$('filterStrengthValue').textContent=this.value+'%';render()};
+function setBrushMode(m){brushMode=m;drawMode=m!=='off';if(m!=='clone')cloneSource=null;$('brushModeLabel').textContent='Mode: '+m+(m==='clone'?' · tap source then paint':'');cv.style.cursor=drawMode?'crosshair':'default'}
+function applyCurves(){if(!Object.values(curves).some(o=>Object.values(o).some(v=>v!==0)))return;let d=ctx.getImageData(0,0,cv.width,cv.height),a=d.data;function map(v,c){let x=v/255,black=c.black/100*.22,mid=c.mid/100*.22,white=c.white/100*.22;x=Math.max(0,Math.min(1,x+black*(1-x)+white*x+mid*(1-Math.abs(2*x-1))));return Math.max(0,Math.min(255,x*255))}for(let i=0;i<a.length;i+=4){let r=a[i],g=a[i+1],b=a[i+2],m=curves.master;r=map(r,m);g=map(g,m);b=map(b,m);a[i]=map(r,curves.red);a[i+1]=map(g,curves.green);a[i+2]=map(b,curves.blue)}ctx.putImageData(d,0,0)}
+function applyToneAndHsl(){let active=Object.values(tone).some(v=>v!==0)||Object.values(hslMix).some(v=>v!==0)||Object.values(hslHue).some(v=>v!==0)||Object.values(hslLum).some(v=>v!==0);if(!active)return;let w=cv.width,h=cv.height,d=ctx.getImageData(0,0,w,h),a=d.data;function hueBand(h){let bands=[['red',0,22,338,360],['orange',22,48],['yellow',48,75],['green',75,165],['aqua',165,200],['blue',200,255],['purple',255,290],['magenta',290,338]];for(let b of bands){if(b.length===5?(h>=b[1]&&h<b[2]||h>=b[3]&&h<=b[4]):h>=b[1]&&h<b[2])return {sat:hslMix[b[0]]||0,hue:hslHue[b[0]]||0,lum:hslLum[b[0]]||0}}return {sat:0,hue:0,lum:0}}
+for(let i=0;i<a.length;i+=4){let r=a[i]/255,g=a[i+1]/255,b=a[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),delta=mx-mn,lum=(mx+mn)/2,hue=0,sat=0;if(delta){sat=delta/(1-Math.abs(2*lum-1));if(mx===r)hue=60*(((g-b)/delta)%6);else if(mx===g)hue=60*((b-r)/delta+2);else hue=60*((r-g)/delta+4);if(hue<0)hue+=360}
+let band=hueBand(hue); sat=Math.max(0,Math.min(1,sat*(1+band.sat/100))); hue=(hue+band.hue+360)%360;let t=(tone.black/100)*.22*Math.pow(1-lum,3)+(tone.shadows/100)*.20*Math.pow(1-lum,1.7)+(tone.mid/100)*.20*(1-Math.abs(lum-.5)*2)+(tone.highlights/100)*.20*Math.pow(lum,1.7)+(tone.white/100)*.22*Math.pow(lum,3);lum=Math.max(0,Math.min(1,lum+t+band.lum/100*.35));
+let c=(1-Math.abs(2*lum-1))*sat,x=c*(1-Math.abs((hue/60)%2-1)),m=lum-c/2,rr=0,gg=0,bb=0;if(hue<60){rr=c;gg=x}else if(hue<120){rr=x;gg=c}else if(hue<180){gg=c;bb=x}else if(hue<240){gg=x;bb=c}else if(hue<300){rr=x;bb=c}else{rr=c;bb=x}
+a[i]=(rr+m)*255;a[i+1]=(gg+m)*255;a[i+2]=(bb+m)*255}
+ctx.putImageData(d,0,0)}
+function canvasData(img){let c=document.createElement('canvas');c.width=img.naturalWidth||img.width;c.height=img.naturalHeight||img.height;c.getContext('2d').drawImage(img,0,0);return c.toDataURL('image/png')}
+function saveProject(){if(!base)return alert('Pilih foto dulu');try{let data={version:1,width:cv.width,height:cv.height,base:canvasData(base),layers:layers.map(o=>{let x={...o};if(o.type==='image')x.image=canvasData(o.img);delete x.img;return x}),adj,preset,filterStrength,detail,grade,tone,hslMix,hslHue,hslLum,curves,activeEffect,fx,perspectiveX,perspectiveY,straightAngle};let blob=new Blob([JSON.stringify(data)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='FotoStudio-'+Date.now()+'.fsp';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('projectStatus').textContent='Proyek .fsp berhasil dibuat.'}catch(e){alert('Gagal menyimpan proyek: '+e.message)}}
+function openProject(file){let rd=new FileReader();rd.onload=()=>{try{let p=JSON.parse(rd.result);if(p.version!==1||!p.base)throw Error('File proyek tidak dikenali');let bi=new Image();bi.onload=()=>{base=bi;cv.width=p.width||bi.width;cv.height=p.height||bi.height;Object.assign(adj,p.adj||{});Object.assign(detail,p.detail||{});Object.assign(grade,p.grade||{});Object.assign(tone,p.tone||{});Object.keys(curves).forEach(k=>Object.assign(curves[k],(p.curves||{})[k]||{}));Object.assign(hslMix,p.hslMix||{});Object.assign(hslHue,p.hslHue||{});Object.assign(hslLum,p.hslLum||{});preset=p.preset||'PROVIA';filterStrength=p.filterStrength??100;activeEffect=p.activeEffect||'none';perspectiveX=p.perspectiveX||0;perspectiveY=p.perspectiveY||0;straightAngle=p.straightAngle||0;$('perspectiveX').value=perspectiveX;$('perspectiveY').value=perspectiveY;$('straighten').value=straightAngle;Object.assign(fx,p.fx||{});let pending=(p.layers||[]).map(o=>new Promise(resolve=>{if(o.type==='image'&&o.image){let im=new Image();im.onload=()=>{let x={...o,img:im};delete x.image;resolve(x)};im.onerror=()=>resolve(null);im.src=o.image}else resolve(o)}));Promise.all(pending).then(items=>{layers=items.filter(Boolean);selected=-1;$('empty').hidden=true;cv.hidden=false;sync();render();$('projectStatus').textContent='Proyek berhasil dibuka.'})};bi.onerror=()=>alert('Gambar dasar proyek rusak.');bi.src=p.base}catch(e){alert('Tidak dapat membuka proyek: '+e.message)}};rd.readAsText(file)}
+$('projectFile').onchange=e=>{openProject(e.target.files[0]);e.target.value=''};
+function exportLayeredPreview(){if(!base)return alert('Pilih foto dulu');render();saveAdvancedData(cv.toDataURL('image/png'),'image/png')}
+function bytesDataUrl(bytes,mime){let bin='';for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+0x8000,bytes.length)));return 'data:'+mime+';base64,'+btoa(bin)}
+function encodeTiff(canvas){let w=canvas.width,h=canvas.height,rgba=canvas.getContext('2d').getImageData(0,0,w,h).data,rgb=new Uint8Array(w*h*3);for(let i=0,j=0;i<rgba.length;i+=4){rgb[j++]=rgba[i];rgb[j++]=rgba[i+1];rgb[j++]=rgba[i+2]}let tags=10,ifd=8,ifdSize=2+tags*12+4,bitsOff=ifd+ifdSize,pixelOff=bitsOff+6,total=pixelOff+rgb.length,buf=new ArrayBuffer(total),v=new DataView(buf),u=new Uint8Array(buf);u[0]=73;u[1]=73;v.setUint16(2,42,true);v.setUint32(4,ifd,true);v.setUint16(ifd,tags,true);let entries=[[256,4,1,w],[257,4,1,h],[258,3,3,bitsOff],[259,3,1,1],[262,3,1,2],[273,4,1,pixelOff],[277,3,1,3],[278,4,1,h],[279,4,1,rgb.length],[284,3,1,1]];entries.forEach((e,i)=>{let p=ifd+2+i*12;v.setUint16(p,e[0],true);v.setUint16(p+2,e[1],true);v.setUint32(p+4,e[2],true);if(e[1]===3&&e[2]===1)v.setUint16(p+8,e[3],true);else v.setUint32(p+8,e[3],true)});v.setUint32(ifd+2+tags*12,0,true);v.setUint16(bitsOff,8,true);v.setUint16(bitsOff+2,8,true);v.setUint16(bitsOff+4,8,true);u.set(rgb,pixelOff);return new Uint8Array(buf)}
+function encodeGif(canvas){let w=canvas.width,h=canvas.height,rgba=canvas.getContext('2d').getImageData(0,0,w,h).data,pix=new Uint8Array(w*h);for(let i=0,j=0;i<rgba.length;i+=4){let r=rgba[i]>>5,g=rgba[i+1]>>5,b=rgba[i+2]>>6;pix[j++]=(r<<5)|(g<<2)|b}let clear=256,end=257,dict=new Map(),codes=[],codeSize=9,next=258;codes.push([clear,codeSize]);let prefix=String(pix[0]||0);for(let i=1;i<pix.length;i++){let ch=String(pix[i]),key=prefix+','+pix[i];if(dict.has(key))prefix=key;else{codes.push([prefix.includes(',')?dict.get(prefix):+prefix,codeSize]);if(next<4096){dict.set(key,next++);if(next===(1<<codeSize)&&codeSize<12)codeSize++}else{codes.push([clear,codeSize]);dict.clear();codeSize=9;next=258}prefix=ch}}codes.push([prefix.includes(',')?dict.get(prefix):+prefix,codeSize]);codes.push([end,codeSize]);let packed=[],acc=0,bits=0;codes.forEach(([code,size])=>{acc|=code<<bits;bits+=size;while(bits>=8){packed.push(acc&255);acc>>=8;bits-=8}});if(bits)packed.push(acc&255);let out=[71,73,70,56,57,97,w&255,w>>8,h&255,h>>8,0xF7,0,0];for(let i=0;i<256;i++)out.push(((i>>5)&7)*255/7|0,((i>>2)&7)*255/7|0,(i&3)*255/3|0);out.push(0x2C,0,0,0,0,w&255,w>>8,h&255,h>>8,0,8);for(let i=0;i<packed.length;){let n=Math.min(255,packed.length-i);out.push(n);for(let j=0;j<n;j++)out.push(packed[i++])}out.push(0,0x3B);return new Uint8Array(out)}
+function exportAdvanced(){if(!base)return alert('Pilih foto dulu');render();let width=Math.max(0,Math.min(12000,+$('exportWidth').value||0)),type=$('exportFormat').value,quality=+$('exportQuality').value/100,out=cv;if(width&&width!==cv.width){out=document.createElement('canvas');out.width=width;out.height=Math.round(cv.height*width/cv.width);out.getContext('2d').drawImage(cv,0,0,out.width,out.height)}if(type==='image/tiff'||type==='image/gif'){let bytes=type==='image/tiff'?encodeTiff(out):encodeGif(out);saveAdvancedData(bytesDataUrl(bytes,type),type);return}if(type==='image/heic'){if(!window.Android||!Android.saveHeic(out.toDataURL('image/png'),'FotoStudio-Pro-'+Date.now()+'.heic'))alert('Ekspor HEIC memerlukan Android 11+ dan dukungan encoder perangkat.');return}saveAdvancedData(out.toDataURL(type,quality),type)}
+function saveAdvancedData(data,type){if(!data.startsWith(type)){alert('Format '+type+' tidak didukung perangkat ini.');return}let ext={'image/png':'.png','image/webp':'.webp','image/tiff':'.tiff','image/gif':'.gif','image/jpeg':'.jpg'}[type]||'.jpg',name=window.fotostudioFileName?window.fotostudioFileName(ext):'FotoStudio-Pro-'+Date.now()+ext;if(window.Android)Android.saveImage(data,name);else{let a=document.createElement('a');a.href=data;a.download=name;a.click()}}
+
+[['sharpness','Sharpen',0,100],['clarity','Clarity',0,100],['dehaze','Dehaze',0,100],['fade','Fade',0,100]].forEach(function(a){var l=document.createElement('label');l.innerHTML='<span>'+a[1]+'</span><span id="detail-'+a[0]+'">0</span>';var r=document.createElement('input');r.type='range';r.min=a[2];r.max=a[3];r.value=detail[a[0]];r.oninput=function(){detail[a[0]]=+r.value;$('detail-'+a[0]).textContent=r.value;render()};$('detailControls').append(l,r)});
+[['vibrance','Vibrance',-100,100],['tint','Tint magenta/green',-100,100],['shadowHue','Shadow hue',0,360],['shadowAmount','Shadow tint amount',0,100],['highlightHue','Highlight hue',0,360],['highlightAmount','Highlight tint amount',0,100],['red','Red channel',-100,100],['green','Green channel',-100,100],['blue','Blue channel',-100,100]].forEach(function(a){var l=document.createElement('label');l.innerHTML='<span>'+a[1]+'</span><span id="grade-'+a[0]+'">'+grade[a[0]]+'</span>';var r=document.createElement('input');r.type='range';r.min=a[2];r.max=a[3];r.value=grade[a[0]];r.oninput=function(){grade[a[0]]=+r.value;$('grade-'+a[0]).textContent=r.value;render()};$('gradeControls').append(l,r)});
+const ranges=[['exposure','Exposure',-100,100],['contrast','Contrast',40,180],['saturation','Saturation',0,200],['temperature','Temperature',-100,100],['highlights','Highlights',-100,100],['shadows','Shadows',-100,100],['vignette','Vignette',0,100],['grain','Grain',0,50],['blur','Soft focus',0,10]];
+ranges.forEach(([k,n,min,max])=>{let l=document.createElement('label');l.innerHTML='<span>'+n+'</span><span id="val-'+k+'">'+adj[k]+'</span>';let r=document.createElement('input');r.type='range';r.min=min;r.max=max;r.value=adj[k];r.oninput=()=>{adj[k]=+r.value;$('val-'+k).textContent=r.value;render()};$('controls').append(l,r)});
+Object.keys(looks).forEach(n=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>{preset=n;document.querySelectorAll('#presets button').forEach(x=>x.classList.toggle('active',x===b));render()};if(n===preset)b.classList.add('active');$('presets').append(b)});
+function snapshot(){history.push(JSON.stringify({layers:layers.map(x=>({...x})),adj:{...adj},preset,rotation,flipped,detail:{...detail}}));if(history.length>25)history.shift();future=[]}
+function undo(){if(!history.length)return;future.push(JSON.stringify({layers:layers.map(x=>({...x})),adj:{...adj},preset,rotation,flipped,detail:{...detail}}));let s=JSON.parse(history.pop());layers=s.layers;Object.assign(adj,s.adj);if(s.detail)Object.assign(detail,s.detail);preset=s.preset;rotation=s.rotation;flipped=s.flipped;sync();render()}
+function redo(){if(!future.length)return;history.push(JSON.stringify({layers:layers.map(x=>({...x})),adj:{...adj},preset,rotation,flipped,detail:{...detail}}));let s=JSON.parse(future.pop());layers=s.layers;Object.assign(adj,s.adj);if(s.detail)Object.assign(detail,s.detail);preset=s.preset;rotation=s.rotation;flipped=s.flipped;sync();render()}
+function sync(){ranges.forEach(([k])=>{let r=$('controls').querySelectorAll('input')[ranges.findIndex(x=>x[0]===k)];r.value=adj[k];$('val-'+k).textContent=adj[k]});document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('active',b.textContent===preset));renderLayers()}
+function loadImage(file,asLayer=false){
+ if(!file)return;
+ const isImage=(file.type&&file.type.startsWith('image/'))||/\\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(file.name||'');
+ if(!isImage){alert('File yang dipilih bukan gambar. Pilih JPG, PNG, atau WebP.');return}
+ const reader=new FileReader();
+ reader.onerror=()=>alert('Foto gagal dibaca oleh Android. Coba pilih foto lain atau format JPG/PNG.');
+ reader.onload=()=>{
+  const im=new Image();
+  im.onload=()=>{try{
+   if(!asLayer){base=im;cv.width=im.naturalWidth||im.width;cv.height=im.naturalHeight||im.height;$('empty').hidden=true;cv.hidden=false;layers=[];selected=-1;rotation=0;flipped=false;snapshot()}
+   else{if(!base){alert('Pilih foto utama dulu sebelum menambah layer.');return}snapshot();layers.push({type:'image',img:im,x:cv.width*.15,y:cv.height*.15,w:cv.width*.7,h:cv.height*.7,opacity:1});selected=layers.length-1;renderLayers()}
+   render();if(!asLayer&&window.fotostudioAfterImport)window.fotostudioAfterImport();
+  }catch(err){console.error('FotoStudio image import:',err);alert('Foto gagal dimuat: '+err.message)}};
+  im.onerror=()=>alert('Android berhasil memilih file, tetapi format foto tidak dapat dibaca. Coba JPG atau PNG.');
+  im.src=reader.result;
+ };
+ reader.readAsDataURL(file);
+}
+$('photoFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)loadImage(f);e.target.value=''});
+$('overlayFile').addEventListener('change',e=>{loadImage(e.target.files&&e.target.files[0],true);e.target.value=''});
+const effectOptions=[
+['none','OFF','Matikan efek tambahan.'],
+['panning','PANNING','Simulasi motion blur arah tertentu. Untuk subjek yang tetap tajam dibutuhkan masking.'],
+['trail','LIGHT TRAIL','Jejak cahaya artistik bergaya long exposure.'],
+['zoom','ZOOM BURST','Garis radial untuk kesan gerakan zoom.'],
+['glow','SOFT GLOW','Bloom lembut dan dreamy.'],
+['flare','LENS FLARE','Pantulan cahaya lensa cinematic.'],
+['sparkle','SPARKLE','Kilau bintang kecil untuk aksen cahaya.'],
+['leak','LIGHT LEAK','Kebocoran cahaya hangat bergaya analog.'],
+['ghost','DREAM GHOST','Ghosting lembut dengan pergeseran gambar.'],
+['tilt','TILT SHIFT','Miniature look dengan bidang fokus sempit dan area blur.'],
+['bokeh','BOKEH','Lingkaran cahaya artistik di latar.'],
+['chromatic','CHROMATIC','Pemisahan kanal warna RGB di tepi gambar.'],
+['halation','FILM HALATION','Pendar merah lembut di area terang, gaya film analog.'],
+['infrared','INFRARED','Interpretasi warna infrared yang surreal.'],
+['duotone','DUOTONE','Pewarnaan dua warna bergaya poster/editorial.'],
+['halftone','HALFTONE','Tekstur titik cetak komik/retro.'],
+['pixelate','PIXELATE','Efek mosaic/pixel art.'],
+['radial','RADIAL BLUR','Simulasi blur radial dari titik tengah.'],
+['fisheye','FISHEYE LOOK','Vignette dan distorsi tepi bergaya lensa fisheye (simulasi).'],
+['cross','CROSS PROCESS','Warna silang kontras bergaya proses film eksperimental.'],
+['vhs','VHS RETRO','Garis scan, pergeseran warna, dan nuansa kaset video.'],
+['scanlines','CRT SCANLINES','Garis layar analog bergaya monitor tabung.'],
+['thermal','THERMAL MAP','Pemetaan warna panas-dingin bergaya kamera termal.'],
+['negative','COLOR NEGATIVE','Efek negatif warna fotografi.'],
+['poster','POSTERIZE','Pengurangan tingkat warna untuk tampilan poster grafis.'],
+['solar','SOLARIZE','Pembalikan tonal parsial bergaya eksperimen kamar gelap.'],
+['rain','RAIN OVERLAY','Lapisan tetesan dan garis hujan sinematik.'],
+['snow','SNOW DUST','Partikel salju/debu bercahaya.'],
+['fog','MIST & FOG','Kabut lembut atmosferik.'],
+['spark','ANAMORPHIC STREAK','Garis flare horizontal bergaya lensa anamorfik.'],
+['prism','PRISM GLASS','Pantulan prisma warna di tepi foto.'],
+['vignette2','VINTAGE VIGNETTE','Sudut gelap dengan karakter analog.']
+];
+effectOptions.forEach(function(item){var b=document.createElement('button');b.textContent=item[1];b.onclick=function(){activeEffect=item[0];document.querySelectorAll('#effectChoices button').forEach(function(x){x.classList.toggle('active',x===b)});$('fxDescription').textContent=item[2];render()};if(item[0]==='none')b.classList.add('active');$('effectChoices').append(b)});
+function openEffects(){$('effectsPanel').hidden=false;$('effectsPanel').scrollIntoView({behavior:'smooth',block:'start'})}
+function closeEffects(){$('effectsPanel').hidden=true}
+function bindFxSlider(id,key,suffix){$(id).oninput=function(){fx[key]=+this.value;$(id+'Value').textContent=this.value+suffix;render()}}
+bindFxSlider('fxIntensity','intensity','');bindFxSlider('fxDirection','direction','°');bindFxSlider('fxSize','size','');bindFxSlider('fxBlend','blend','');
+function resetEffect(){fx={intensity:55,direction:0,size:50,blend:70};[['fxIntensity','intensity',''],['fxDirection','direction','°'],['fxSize','size',''],['fxBlend','blend','']].forEach(function(a){$(a[0]).value=fx[a[1]];$(a[0]+'Value').textContent=fx[a[1]]+a[2]});render()}
+function clearEffect(){activeEffect='none';document.querySelectorAll('#effectChoices button').forEach(function(b){b.classList.toggle('active',b.textContent==='OFF')});render()}
+function drawEffects(){
+if(!base||activeEffect==='none'||fx.intensity===0||fx.blend===0)return;
+var w=cv.width,h=cv.height,s=fx.intensity/100,alpha=fx.blend/100,ang=fx.direction*Math.PI/180,cx=w/2,cy=h/2,sz=fx.size/100,snap=document.createElement('canvas');snap.width=w;snap.height=h;snap.getContext('2d').drawImage(cv,0,0);
+ctx.save();ctx.globalCompositeOperation='screen';
+if(activeEffect==='panning'||activeEffect==='ghost'){var n=activeEffect==='panning'?9:5,dist=Math.max(1,Math.min(w,h)*(activeEffect==='panning'?.045:.012)*sz);for(var i=n;i>=1;i--){ctx.globalAlpha=alpha*s*(activeEffect==='panning'?.045:.07);ctx.drawImage(snap,Math.cos(ang)*(i-n/2)*dist,Math.sin(ang)*(i-n/2)*dist,w,h)}}
+else if(activeEffect==='trail'){ctx.lineCap='round';var cols=['#52e8ff','#ff4fc8','#ffd36a','#a58bff'];for(var j=0;j<8;j++){var yy=h*(.12+j*.11),amp=h*.035*sz;var grad=ctx.createLinearGradient(0,yy,w,yy-amp);grad.addColorStop(0,'rgba(0,0,0,0)');grad.addColorStop(.3,cols[j%4]);grad.addColorStop(.7,'#fff');grad.addColorStop(1,'rgba(0,0,0,0)');ctx.strokeStyle=grad;ctx.globalAlpha=alpha*(.15+.4*s);ctx.lineWidth=Math.max(2,Math.min(w,h)*.0025*sz);ctx.beginPath();ctx.moveTo(-w*.05,yy);ctx.bezierCurveTo(w*.3,yy-amp,w*.7,yy+amp,w*1.05,yy-amp*.3);ctx.stroke()}}
+else if(activeEffect==='zoom'){ctx.globalAlpha=alpha*(.12+.35*s);ctx.strokeStyle='#e8f4ff';ctx.lineWidth=Math.max(1,Math.min(w,h)*.0015*sz);for(var k=0;k<100;k++){var a=k*Math.PI*2/100;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*Math.min(w,h)*.12,cy+Math.sin(a)*Math.min(w,h)*.12);ctx.lineTo(cx+Math.cos(a)*Math.max(w,h)*.8,cy+Math.sin(a)*Math.max(w,h)*.8);ctx.stroke()}}
+else if(activeEffect==='glow'){var g=ctx.createRadialGradient(cx,cy,Math.min(w,h)*.05,cx,cy,Math.max(w,h)*.7);g.addColorStop(0,'rgba(255,245,225,'+(.06*alpha*s)+')');g.addColorStop(.55,'rgba(255,220,190,'+(.12*alpha*s)+')');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h)}
+else if(activeEffect==='flare'){var fxp=w*(.2+.6*(fx.direction/359)),fyp=h*.22,rad=Math.min(w,h)*(.15+.45*sz),g2=ctx.createRadialGradient(fxp,fyp,0,fxp,fyp,rad);g2.addColorStop(0,'rgba(255,255,235,'+(.4*alpha*s)+')');g2.addColorStop(.15,'rgba(255,205,140,'+(.2*alpha*s)+')');g2.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g2;ctx.fillRect(0,0,w,h);ctx.globalAlpha=.12*alpha*s;ctx.fillStyle='#b9eaff';ctx.fillRect(0,fyp,w,Math.max(1,h*.003))}
+else if(activeEffect==='sparkle'){for(var q=0;q<30;q++){var xx=((q*7919)%997)/997*w,yy2=((q*3571)%991)/991*h,rr=Math.max(2,Math.min(w,h)*(.002+.008*sz));ctx.globalAlpha=alpha*(.2+.65*s);ctx.fillStyle=q%2?'#fff1c2':'#c5efff';ctx.beginPath();ctx.arc(xx,yy2,rr,0,Math.PI*2);ctx.fill();ctx.fillRect(xx-rr*.3,yy2-rr*3,rr*.6,rr*6);ctx.fillRect(xx-rr*3,yy2-rr*.3,rr*6,rr*.6)}}
+else if(activeEffect==='leak'){var gx=ctx.createLinearGradient(0,0,w,h);gx.addColorStop(0,'rgba(255,105,35,'+(.25*alpha*s*sz)+')');gx.addColorStop(.35,'rgba(255,180,90,'+(.10*alpha*s)+')');gx.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gx;ctx.fillRect(0,0,w,h)}
+else if(activeEffect==='tilt'){ctx.restore();var blurC=document.createElement('canvas');blurC.width=w;blurC.height=h;var bc=blurC.getContext('2d');bc.filter='blur('+Math.max(2,Math.min(w,h)*(.012+.055*sz)*s)+'px)';bc.drawImage(snap,0,0);bc.filter='none';var mask=document.createElement('canvas');mask.width=w;mask.height=h;var mc=mask.getContext('2d'),vertical=Math.abs(Math.sin(ang))>Math.abs(Math.cos(ang)),grad=vertical?mc.createLinearGradient(0,0,w,0):mc.createLinearGradient(0,0,0,h),mid=vertical?w/2:h/2,band=(vertical?w:h)*(.08+.34*(1-sz));grad.addColorStop(0,'rgba(0,0,0,'+alpha*s+')');grad.addColorStop(Math.max(0,mid/(vertical?w:h)-band/(vertical?w:h)),'rgba(0,0,0,'+alpha*s+')');grad.addColorStop(Math.min(1,mid/(vertical?w:h)),'rgba(0,0,0,0)');grad.addColorStop(Math.min(1,mid/(vertical?w:h)+band/(vertical?w:h)),'rgba(0,0,0,0)');grad.addColorStop(1,'rgba(0,0,0,'+alpha*s+')');mc.fillStyle=grad;mc.fillRect(0,0,w,h);bc.globalCompositeOperation='destination-in';bc.drawImage(mask,0,0);ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(blurC,0,0);ctx.restore();ctx.save();ctx.globalCompositeOperation='screen'}
+else if(activeEffect==='bokeh'){for(var z=0;z<42;z++){var bx=((z*2371)%997)/997*w,by=((z*4933)%991)/991*h,br=Math.min(w,h)*(.008+.035*sz)*(.45+(z%5)/5);ctx.globalAlpha=alpha*s*.28;ctx.strokeStyle=z%2?'#ffe5b4':'#b9e9ff';ctx.lineWidth=Math.max(2,br*.16);ctx.beginPath();ctx.arc(bx,by,br,0,Math.PI*2);ctx.stroke()}}
+else if(activeEffect==='chromatic'){ctx.globalAlpha=alpha*s*.22;ctx.globalCompositeOperation='screen';ctx.drawImage(snap,Math.min(w,h)*.006*sz,0);ctx.globalCompositeOperation='multiply';ctx.drawImage(snap,-Math.min(w,h)*.006*sz,0)}
+else if(activeEffect==='halation'){var hr=ctx.createRadialGradient(cx,cy,Math.min(w,h)*.12,cx,cy,Math.max(w,h)*.7);hr.addColorStop(0,'rgba(255,70,35,0)');hr.addColorStop(.65,'rgba(255,65,35,'+(.08*alpha*s)+')');hr.addColorStop(1,'rgba(255,110,70,'+(.20*alpha*s)+')');ctx.fillStyle=hr;ctx.fillRect(0,0,w,h)}
+else if(activeEffect==='infrared'){var id=ctx.getImageData(0,0,w,h),px=id.data;for(var ii=0;ii<px.length;ii+=4){var lum=(px[ii]+px[ii+1]+px[ii+2])/3,red=Math.min(255,lum*1.55),blue=Math.max(0,255-lum*1.2);px[ii]=px[ii]*(1-alpha*s)+red*alpha*s;px[ii+1]=px[ii+1]*(1-alpha*s)+Math.min(255,lum*.35)*alpha*s;px[ii+2]=px[ii+2]*(1-alpha*s)+blue*alpha*s}ctx.putImageData(id,0,0)}
+else if(activeEffect==='duotone'){var dd=ctx.getImageData(0,0,w,h),dp=dd.data;for(var di=0;di<dp.length;di+=4){var l=(dp[di]*.3+dp[di+1]*.59+dp[di+2]*.11)/255;var rr=25+220*l,gg=30+120*l,bb=75+165*l;dp[di]=dp[di]*(1-alpha*s)+rr*alpha*s;dp[di+1]=dp[di+1]*(1-alpha*s)+gg*alpha*s;dp[di+2]=dp[di+2]*(1-alpha*s)+bb*alpha*s}ctx.putImageData(dd,0,0)}
+else if(activeEffect==='halftone'){var dot=Math.max(4,Math.min(w,h)*(.012+.028*sz));ctx.globalAlpha=alpha*s*.38;ctx.fillStyle='#17131c';for(var hy=0;hy<h;hy+=dot*2)for(var hx=0;hx<w;hx+=dot*2){ctx.beginPath();ctx.arc(hx,hy,dot*.38,0,Math.PI*2);ctx.fill()}}
+else if(activeEffect==='pixelate'){var scale=Math.max(3,Math.round(4+sz*34)),small=document.createElement('canvas');small.width=Math.max(1,Math.round(w/scale));small.height=Math.max(1,Math.round(h/scale));var sc=small.getContext('2d');sc.drawImage(snap,0,0,small.width,small.height);ctx.globalAlpha=alpha*s;ctx.imageSmoothingEnabled=false;ctx.drawImage(small,0,0,w,h);ctx.imageSmoothingEnabled=true}
+else if(activeEffect==='radial'){ctx.globalAlpha=alpha*s*.16;for(var ri=0;ri<18;ri++){var off=(ri-9)*Math.min(w,h)*.012*sz;ctx.drawImage(snap,off,off,w-2*off,h-2*off)}}
+else if(activeEffect==='fisheye'){var vg=ctx.createRadialGradient(cx,cy,Math.min(w,h)*.25,cx,cy,Math.max(w,h)*.72);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,'+(.48*alpha*s)+')');ctx.fillStyle=vg;ctx.fillRect(0,0,w,h)}
+else if(activeEffect==='cross'){var cd=ctx.getImageData(0,0,w,h),cp=cd.data;for(var ci=0;ci<cp.length;ci+=4){var ll=(cp[ci]+cp[ci+1]+cp[ci+2])/3;cp[ci]=Math.min(255,cp[ci]*1.13+18);cp[ci+1]=Math.max(0,cp[ci+1]*.92+ll*.06);cp[ci+2]=Math.min(255,cp[ci+2]*1.08+12)}ctx.putImageData(cd,0,0)}
+
+else if(activeEffect==='vhs'||activeEffect==='scanlines'){ctx.globalAlpha=alpha*s*(activeEffect==='vhs'?.22:.3);ctx.fillStyle='#10131b';var step=Math.max(3,Math.round(5+sz*10));for(var vy=0;vy<h;vy+=step)ctx.fillRect(0,vy,w,Math.max(1,step*.32));if(activeEffect==='vhs'){ctx.globalCompositeOperation='screen';ctx.globalAlpha=alpha*s*.18;ctx.drawImage(snap,Math.max(1,w*.003*sz),0);ctx.globalCompositeOperation='screen';ctx.fillStyle='#ff456a';ctx.fillRect(0,h*.78,w,h*.018)}}
+else if(activeEffect==='thermal'||activeEffect==='negative'||activeEffect==='poster'||activeEffect==='solar'){var fxdata=ctx.getImageData(0,0,w,h),fp=fxdata.data;for(var fi=0;fi<fp.length;fi+=4){var lum=(fp[fi]*.30+fp[fi+1]*.59+fp[fi+2]*.11)/255,fr=fp[fi],fg=fp[fi+1],fb=fp[fi+2];if(activeEffect==='thermal'){var tr=Math.max(0,Math.min(255,255*Math.max(0,Math.min(1,2*lum))));var tg=Math.max(0,Math.min(255,255*(1-Math.abs(lum-.5)*2)));var tb=Math.max(0,Math.min(255,255*(1-lum)*1.6));fr=tr;fg=tg;fb=tb}else if(activeEffect==='negative'){fr=255-fr;fg=255-fg;fb=255-fb}else if(activeEffect==='poster'){var levels=3+Math.round(sz*9);fr=Math.round(fr/255*levels)/levels*255;fg=Math.round(fg/255*levels)/levels*255;fb=Math.round(fb/255*levels)/levels*255}else{var threshold=.42+.16*Math.sin((fi/4%w)/w*Math.PI*2);if(lum>threshold){fr=255-fr;fg=255-fg;fb=255-fb}}fp[fi]=fp[fi]*(1-alpha*s)+fr*alpha*s;fp[fi+1]=fp[fi+1]*(1-alpha*s)+fg*alpha*s;fp[fi+2]=fp[fi+2]*(1-alpha*s)+fb*alpha*s}ctx.putImageData(fxdata,0,0)}
+else if(activeEffect==='rain'||activeEffect==='snow'){ctx.globalAlpha=alpha*s*.55;ctx.strokeStyle=activeEffect==='rain'?'#c9e7ff':'#fff';ctx.fillStyle='#fff';for(var pi=0;pi<180;pi++){var px=((pi*7919)%997)/997*w,py=((pi*3571)%991)/991*h,pr=Math.max(1,Math.min(w,h)*(.001+sz*.002));if(activeEffect==='rain'){ctx.lineWidth=pr;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-pr*1.4,py+pr*7);ctx.stroke()}else{ctx.beginPath();ctx.arc(px,py,pr*1.7,0,Math.PI*2);ctx.fill()}}}
+else if(activeEffect==='fog'){var fgx=ctx.createLinearGradient(0,0,w,h);fgx.addColorStop(0,'rgba(220,235,245,'+(.02+alpha*s*.16)+')');fgx.addColorStop(.5,'rgba(235,240,245,'+(.08+alpha*s*.22)+')');fgx.addColorStop(1,'rgba(205,220,235,'+(.02+alpha*s*.12)+')');ctx.fillStyle=fgx;ctx.fillRect(0,0,w,h)}
+else if(activeEffect==='spark'||activeEffect==='prism'){ctx.globalAlpha=alpha*s*.42;var lx=w*(.18+.64*fx.direction/359),ly=h*.32;var lg=ctx.createLinearGradient(lx-Math.min(w,h)*.4,ly,lx+Math.min(w,h)*.4,ly);lg.addColorStop(0,'rgba(255,80,150,0)');lg.addColorStop(.3,activeEffect==='spark'?'rgba(255,255,230,.8)':'rgba(90,220,255,.5)');lg.addColorStop(.5,'rgba(255,255,255,.9)');lg.addColorStop(.7,'rgba(255,170,80,.5)');lg.addColorStop(1,'rgba(255,80,150,0)');ctx.fillStyle=lg;ctx.fillRect(0,ly-Math.max(2,h*.004*sz),w,Math.max(4,h*.008*sz));if(activeEffect==='prism'){ctx.globalAlpha=alpha*s*.16;ctx.fillStyle='#8a6bff';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w*.3,0);ctx.lineTo(0,h*.3);ctx.fill()}}
+else if(activeEffect==='vignette2'){var vg2=ctx.createRadialGradient(cx,cy,Math.min(w,h)*.16,cx,cy,Math.max(w,h)*.72);vg2.addColorStop(0,'rgba(0,0,0,0)');vg2.addColorStop(.7,'rgba(25,12,5,'+(.08*alpha*s)+')');vg2.addColorStop(1,'rgba(0,0,0,'+(.55*alpha*s)+')');ctx.fillStyle=vg2;ctx.fillRect(0,0,w,h)}
+ctx.restore();}
+
+let compareMode=false;
+function toggleCompare(){if(!base)return alert('Pilih foto dulu');compareMode=!compareMode;if(compareMode){ctx.save();ctx.clearRect(0,0,cv.width,cv.height);ctx.filter='none';ctx.drawImage(base,0,0,cv.width,cv.height);ctx.restore();$('stage').setAttribute('data-compare','before');}else{$('stage').removeAttribute('data-compare');render();}}
+function userPresets(){try{return JSON.parse(localStorage.getItem('fotostudio_user_presets')||'{}')}catch(e){return {}}}
+function refreshUserPresets(){let sel=$('userPresetList'),items=userPresets();sel.innerHTML='<option value="">Pilih preset tersimpan</option>';Object.keys(items).sort().forEach(n=>{let o=document.createElement('option');o.value=n;o.textContent=n;sel.append(o)})}
+function saveUserPreset(){let name=prompt('Nama preset baru:','My Look');if(!name)return;let items=userPresets();items[name]={preset,filterStrength,adj:{...adj},tone:{...tone},hslMix:{...hslMix},hslHue:{...hslHue},hslLum:{...hslLum},curves:JSON.parse(JSON.stringify(curves)),grade:{...grade},detail:{...detail}};try{localStorage.setItem('fotostudio_user_presets',JSON.stringify(items));refreshUserPresets();$('userPresetList').value=name;$('userPresetStatus').textContent='Preset "'+name+'" tersimpan.'}catch(e){alert('Penyimpanan preset gagal: '+e.message)}}
+function loadUserPreset(){let name=$('userPresetList').value,items=userPresets(),p=items[name];if(!p)return alert('Pilih preset tersimpan');snapshot();preset=p.preset||'PROVIA';filterStrength=p.filterStrength??100;Object.assign(adj,p.adj||{});Object.assign(tone,p.tone||{});Object.assign(hslMix,p.hslMix||{});Object.assign(hslHue,p.hslHue||{});Object.assign(hslLum,p.hslLum||{});Object.keys(curves).forEach(ch=>Object.assign(curves[ch],p.curves?.[ch]||{}));Object.assign(grade,p.grade||{});Object.assign(detail,p.detail||{});$('filterStrength').value=filterStrength;$('filterStrengthValue').textContent=filterStrength+'%';$('userPresetStatus').textContent='Preset "'+name+'" dimuat. Slider akan mengikuti nilai preset setelah dibuka ulang panel.';render()}
+function deleteUserPreset(){let name=$('userPresetList').value;if(!name)return alert('Pilih preset yang ingin dihapus');let items=userPresets();delete items[name];localStorage.setItem('fotostudio_user_presets',JSON.stringify(items));refreshUserPresets();$('userPresetStatus').textContent='Preset "'+name+'" dihapus.'}
+refreshUserPresets();
+function render(){if(!base)return;ctx.save();ctx.clearRect(0,0,cv.width,cv.height);ctx.filter='none';ctx.save();ctx.translate(cv.width/2,cv.height/2);ctx.rotate(straightAngle*Math.PI/180);ctx.transform(1,perspectiveY/100,perspectiveX/100,1,0,0);ctx.drawImage(base,-cv.width/2,-cv.height/2,cv.width,cv.height);ctx.restore();if(filterStrength>0){let fc=document.createElement('canvas');fc.width=cv.width;fc.height=cv.height;let fxctx=fc.getContext('2d');fxctx.filter=looks[preset]||'none';fxctx.drawImage(base,0,0,cv.width,cv.height);ctx.save();ctx.globalAlpha=filterStrength/100;ctx.drawImage(fc,0,0);ctx.restore()}let adjusted=document.createElement('canvas');adjusted.width=cv.width;adjusted.height=cv.height;let adjctx=adjusted.getContext('2d');adjctx.filter='brightness('+(1+adj.exposure/100)+') contrast('+(adj.contrast/100)+') saturate('+(adj.saturation/100)+') sepia('+(Math.max(0,adj.temperature)/450)+') hue-rotate('+(-adj.temperature*.35)+'deg) blur('+adj.blur+'px)';adjctx.drawImage(cv,0,0);ctx.filter='none';ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(adjusted,0,0);
+if(adj.highlights||adj.shadows){let d=ctx.getImageData(0,0,cv.width,cv.height),a=d.data;for(let i=0;i<a.length;i+=4){let lum=(a[i]+a[i+1]+a[i+2])/3/255;let h=adj.highlights/100*Math.max(0,(lum-.5)*2),s=adj.shadows/100*Math.max(0,(.5-lum)*2);let v=(h+s)*55;for(let c=0;c<3;c++)a[i+c]=Math.max(0,Math.min(255,a[i+c]+v))}ctx.putImageData(d,0,0)}
+if(lut)applyLut(ctx);
+applyDetail();
+applyColorGrade();
+applyToneAndHsl();
+applyCurves();
+if(adj.vignette){let g=ctx.createRadialGradient(cv.width/2,cv.height/2,Math.min(cv.width,cv.height)*.18,cv.width/2,cv.height/2,Math.max(cv.width,cv.height)*.72);g.addColorStop(0,'transparent');g.addColorStop(1,'rgba(0,0,0,'+(adj.vignette/100*.85)+')');ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height)}
+if(adj.grain){let d=ctx.getImageData(0,0,cv.width,cv.height),a=d.data;for(let i=0;i<a.length;i+=4){let n=(Math.random()-.5)*adj.grain*2;for(let c=0;c<3;c++)a[i+c]=Math.max(0,Math.min(255,a[i+c]+n))}ctx.putImageData(d,0,0)}
+drawEffects();
+layers.forEach((o,i)=>{ctx.save();ctx.globalAlpha=o.opacity??1;ctx.globalCompositeOperation=o.blend||'source-over';if(o.type==='image')ctx.drawImage(o.img,o.x,o.y,o.w,o.h);if(o.type==='text'){ctx.font=o.font||'bold 64px sans-serif';ctx.fillStyle=o.color||'#fff';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=3;ctx.strokeText(o.text,o.x,o.y);ctx.fillText(o.text,o.x,o.y)}if(o.type==='sticker'){ctx.font=o.font||'80px sans-serif';ctx.fillText(o.text,o.x,o.y)}if(o.type==='draw'){if(o.mode==='clone'&&o.source){ctx.beginPath();o.points.forEach((p,j)=>j?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=o.size;ctx.strokeStyle='#fff';ctx.stroke();ctx.clip();ctx.drawImage(base,o.points[0].x-o.source.x,o.points[0].y-o.source.y,cv.width,cv.height);ctx.restore();return}if(o.mode==='erase')ctx.globalCompositeOperation='destination-out';else if(o.mode==='dodge'){ctx.globalCompositeOperation='soft-light';ctx.strokeStyle='#ffffff'}else if(o.mode==='burn'){ctx.globalCompositeOperation='multiply';ctx.strokeStyle='#555555'}ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=o.color;ctx.lineWidth=o.size;ctx.beginPath();o.points.forEach((p,j)=>j?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke()}ctx.restore()});ctx.restore()}
+function renderLayers(){$('layers').innerHTML='';layers.forEach((o,i)=>{let d=document.createElement('div');d.className='layer'+(i===selected?' sel':'');let name=o.type==='text'?o.text:o.type==='sticker'?o.text:o.type==='image'?'Image layer':'Brush stroke';d.innerHTML='<span>'+name+'</span><span class="pill">Layer '+(i+1)+'</span>';d.onclick=()=>{selected=i;$('opacity').value=(o.opacity??1)*100;$('layerBlend').value=o.blend||'source-over';renderLayers()};$('layers').append(d)})}
+function addText(){if(!base)return alert('Pilih foto dulu');let t=prompt('Teks yang ingin ditambahkan:','FotoStudio');if(!t)return;snapshot();layers.push({type:'text',text:t,x:cv.width*.1,y:cv.height*.2,color:'#ffffff',font:'bold '+Math.max(28,cv.width*.07)+'px sans-serif',opacity:1});selected=layers.length-1;renderLayers();render()}
+function addSticker(){if(!base)return alert('Pilih foto dulu');let t=prompt('Masukkan emoji/stiker:','✨');if(!t)return;snapshot();layers.push({type:'sticker',text:t,x:cv.width*.5,y:cv.height*.5,font:Math.max(50,cv.width*.12)+'px sans-serif',opacity:1});selected=layers.length-1;renderLayers();render()}
+function toggleDraw(){if(!base)return alert('Pilih foto dulu');drawMode=!drawMode;alert(drawMode?'Mode kuas aktif. Gambar di kanvas.':'Mode kuas mati.')}
+function point(e){let r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}}
+cv.onpointerdown=e=>{if(!base)return;last=point(e);if(drawMode){if(brushMode==='clone'&&!cloneSource){cloneSource={x:last.x,y:last.y};alert('Sumber clone dipilih. Sapukan pada area tujuan.');return}snapshot();layers.push({type:'draw',points:[last],mode:brushMode==='erase'?'erase':brushMode==='dodge'?'dodge':brushMode==='burn'?'burn':brushMode==='clone'?'clone':'paint',source:cloneSource,color:$('brushColor').value,size:+$('brushSize').value,opacity:1});selected=layers.length-1;drawing=true;cv.setPointerCapture(e.pointerId);renderLayers()}else{let hit=-1;for(let i=layers.length-1;i>=0;i--){let o=layers[i];if(o.type!=='draw'&&last.x>=o.x-100&&last.x<=o.x+(o.w||200)+100&&last.y>=o.y-100&&last.y<=o.y+(o.h||100)+100){hit=i;break}}if(hit>=0){selected=hit;renderLayers();drawing=true;cv.setPointerCapture(e.pointerId)}}};
+cv.onpointermove=e=>{if(!drawing)return;let p=point(e);if(drawMode){layers[selected].points.push(p)}else if(selected>=0){layers[selected].x+=p.x-last.x;layers[selected].y+=p.y-last.y}last=p;render()};cv.onpointerup=()=>{drawing=false;renderLayers()};
+function setOpacity(v){if(selected<0)return;layers[selected].opacity=v/100;render()}
+function setBlend(v){if(selected<0)return;snapshot();layers[selected].blend=v;render()}
+function moveLayer(d){if(selected<0)return;let n=selected+d;if(n<0||n>=layers.length)return;snapshot();[layers[selected],layers[n]]=[layers[n],layers[selected]];selected=n;renderLayers();render()}
+function deleteLayer(){if(selected<0)return;snapshot();layers.splice(selected,1);selected=-1;renderLayers();render()}
+function rotate(){if(!base)return;snapshot();let old=cv.width;cv.width=cv.height;cv.height=old;let c=document.createElement('canvas');c.width=base.width;c.height=base.height;c.getContext('2d').drawImage(base,0,0);let im=new Image();im.onload=()=>{base=im;render()};let tmp=document.createElement('canvas');tmp.width=c.height;tmp.height=c.width;let x=tmp.getContext('2d');x.translate(tmp.width/2,tmp.height/2);x.rotate(Math.PI/2);x.drawImage(c,-c.width/2,-c.height/2);im.src=tmp.toDataURL()}
+function flip(){if(!base)return;snapshot();flipped=!flipped;let c=document.createElement('canvas');c.width=base.width;c.height=base.height;let x=c.getContext('2d');x.translate(c.width,0);x.scale(-1,1);x.drawImage(base,0,0);let im=new Image();im.onload=()=>{base=im;render()};im.src=c.toDataURL()}
+function cropRatio(rw,rh){if(!base)return alert("Pilih foto dulu");snapshot();var target=rw/rh,sw=cv.width,sh=cv.height,sx=0,sy=0,cw=sw,ch=sh;if(sw/sh>target){cw=sh*target;sx=(sw-cw)/2}else{ch=sw/target;sy=(sh-ch)/2}var out=document.createElement("canvas");out.width=Math.round(cw);out.height=Math.round(ch);out.getContext("2d").drawImage(base,sx,sy,cw,ch,0,0,out.width,out.height);var im=new Image();im.onload=function(){base=im;cv.width=out.width;cv.height=out.height;layers=layers.map(function(o){return Object.assign({},o,{x:o.x-sx,y:o.y-sy})});renderLayers();render()};im.src=out.toDataURL("image/png")}
+function cropSquare(){if(!base)return;snapshot();let s=Math.min(cv.width,cv.height),x=(cv.width-s)/2,y=(cv.height-s)/2,c=document.createElement('canvas');c.width=s;c.height=s;c.getContext('2d').drawImage(base,x,y,s,s,0,0,s,s);let im=new Image();im.onload=()=>{base=im;cv.width=s;cv.height=s;layers=layers.map(o=>({...o,x:o.x-x,y:o.y-y}));renderLayers();render()};im.src=c.toDataURL()}
+function resetAdjust(){
+  const defaults={exposure:0,contrast:100,saturation:100,temperature:0,highlights:0,shadows:0,vignette:0,grain:0,blur:0};
+  Object.keys(detail).forEach(k=>detail[k]=0);Object.keys(tone).forEach(k=>tone[k]=0);Object.keys(hslMix).forEach(k=>hslMix[k]=0);Object.keys(hslHue).forEach(k=>hslHue[k]=0);Object.keys(hslLum).forEach(k=>hslLum[k]=0);Object.keys(curves).forEach(ch=>Object.keys(curves[ch]).forEach(k=>curves[ch][k]=0));$('toneControls').querySelectorAll('input').forEach(r=>r.value=0);$('hslControls').querySelectorAll('input').forEach(r=>r.value=0);$('curveControls').querySelectorAll('input').forEach(r=>r.value=0);
+  Object.assign(grade,{vibrance:0,tint:0,shadowHue:220,shadowAmount:0,highlightHue:38,highlightAmount:0,red:0,green:0,blue:0});$('gradeControls').querySelectorAll('input').forEach((r,i)=>{r.value=grade[Object.keys(grade)[i]];$('grade-'+Object.keys(grade)[i]).textContent=r.value});$('detailControls').querySelectorAll('input').forEach((r,i)=>{r.value=0;$('detail-'+Object.keys(detail)[i]).textContent='0'});
+  Object.keys(defaults).forEach(k=>adj[k]=defaults[k]);
+  preset='PROVIA';
+  lut=null;
+  $('lutStatus').textContent='Belum ada LUT dimuat.';
+  sync();
+  $('stage').setAttribute('data-reset','color');
+}
+function resetAllEdits(){
+  if(!base)return alert('Pilih foto dulu');
+  if(window.getFotoStudioPreference&&window.getFotoStudioPreference('confirmReset')&&!confirm('Reset semua edit dan layer? Foto asli tidak akan dihapus.'))return;
+  layers=[];
+  selected=-1;
+  resetAdjust();
+  renderLayers();
+  render();
+  alert('Semua edit, preset, LUT, dan layer sudah direset. Foto asli tetap aman.');
+}
+function runBatchExport(){let files=Array.from($('batchFiles').files||[]);if(!files.length)return alert('Pilih beberapa foto terlebih dahulu');if(!['image/jpeg','image/png','image/webp'].includes($('exportFormat').value))return alert('Batch export saat ini mendukung JPEG, PNG, dan WebP. Untuk TIFF/GIF/HEIC gunakan ekspor satu foto.');let original={base, w:cv.width,h:cv.height,layers,selected};let done=0,failed=0;$('batchStatus').textContent='Memproses 0/'+files.length;function next(i){if(i>=files.length){base=original.base;cv.width=original.w;cv.height=original.h;layers=original.layers;selected=original.selected;renderLayers();render();$('batchStatus').textContent='Selesai: '+done+' berhasil, '+failed+' gagal.';return}let im=new Image();im.onload=()=>{base=im;cv.width=im.width;cv.height=im.height;layers=[];selected=-1;render();try{let type=$('exportFormat').value,data;if(type==='image/tiff'||type==='image/gif'||type==='image/heic'){data=cv.toDataURL('image/png')}else data=cv.toDataURL(type,type==='image/jpeg'||type==='image/webp'?Number($('exportQuality').value)/100:undefined);let ext=type==='image/png'?'png':type==='image/webp'?'webp':type==='image/jpeg'?'jpg':'png',name='FotoStudio-Batch-'+(i+1)+'-'+Date.now()+'.'+ext;if(window.Android)Android.saveImage(data,name);else{let a=document.createElement('a');a.href=data;a.download=name;a.click()}done++}catch(e){failed++}$('batchStatus').textContent='Memproses '+(i+1)+'/'+files.length;setTimeout(()=>next(i+1),80)};im.onerror=()=>{failed++;next(i+1)};im.src=URL.createObjectURL(files[i])}next(0)}
+function save(type){if(!base)return alert('Pilih foto dulu');render();let data=cv.toDataURL(type,type==='image/jpeg'?.94:undefined),ext=type==='image/png'?'.png':type==='image/webp'?'.webp':'.jpg',name=window.fotostudioFileName?window.fotostudioFileName(ext):'FotoStudio-'+Date.now()+ext;if(window.Android)Android.saveImage(data,name);else{let a=document.createElement('a');a.href=data;a.download=name;a.click()}}
+$('lutFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let size=0,vals=[];rd.result.split(/\r?\n/).forEach(line=>{line=line.trim();if(!line||line[0]==='#')return;let p=line.split(/\s+/);if(p[0]==='LUT_3D_SIZE')size=+p[1];else if(p.length===3&&p.every(v=>!isNaN(+v)))vals.push(p.map(Number))});if(size<2||vals.length!==size**3)throw Error('Ukuran LUT tidak valid');lut={size,vals};$('lutStatus').textContent='LUT aktif: '+f.name+' ('+size+'³)';render()}catch(err){alert('File .cube tidak valid: '+err.message)}};rd.readAsText(f)};
+function applyColorGrade(){var g=grade;if(!Object.values(g).some(v=>v!==0&&v!==220&&v!==38))return;var w=cv.width,h=cv.height,d=ctx.getImageData(0,0,w,h),a=d.data;for(var i=0;i<a.length;i+=4){var r=a[i],gg=a[i+1],b=a[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),sat=mx?((mx-mn)/mx):0,lum=(r+gg+b)/765,vf=1+(g.vibrance/100)*(1-sat);r+=(r-128)*(vf-1);gg+=(gg-128)*(vf-1);b+=(b-128)*(vf-1);var tint=g.tint/100*22;r+=tint;gg-=tint;b+=tint*.35;r+=g.red*.55;gg+=g.green*.55;b+=g.blue*.55;var sh=Math.max(0,1-lum*2)*g.shadowAmount/100,hi=Math.max(0,(lum-.5)*2)*g.highlightAmount/100;if(sh){var sc=hslRgb(g.shadowHue,0.55,0.42);r=r*(1-sh)+sc[0]*sh;gg=gg*(1-sh)+sc[1]*sh;b=b*(1-sh)+sc[2]*sh}if(hi){var hc=hslRgb(g.highlightHue,0.55,0.65);r=r*(1-hi)+hc[0]*hi;gg=gg*(1-hi)+hc[1]*hi;b=b*(1-hi)+hc[2]*hi}a[i]=Math.max(0,Math.min(255,r));a[i+1]=Math.max(0,Math.min(255,gg));a[i+2]=Math.max(0,Math.min(255,b))}ctx.putImageData(d,0,0)}
+function hslRgb(h,s,l){h=((h%360)+360)%360/360;var q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;function f(t){if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<.5)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p}return [f(h+1/3)*255,f(h)*255,f(h-1/3)*255]}
+function applyDetail(){var sh=detail.sharpness/100,cl=detail.clarity/100,dh=detail.dehaze/100,fd=detail.fade/100;if(!sh&&!cl&&!dh&&!fd)return;var w=cv.width,h=cv.height,d=ctx.getImageData(0,0,w,h),src=d.data,out=new Uint8ClampedArray(src),idx;for(var y=1;y<h-1;y++){for(var x=1;x<w-1;x++){idx=(y*w+x)*4;for(var ch=0;ch<3;ch++){var v=src[idx+ch];if(sh||cl){var sum=src[idx-w*4+ch]+src[idx+w*4+ch]+src[idx-4+ch]+src[idx+4+ch];var blur=sum/4;v+=(v-blur)*(sh*.9+cl*.55)}if(dh){v=(v-128)*(1+dh*.42)+128+dh*5}if(fd)v=v*(1-fd*.22)+128*(fd*.22);out[idx+ch]=Math.max(0,Math.min(255,v))}}}d.data.set(out);ctx.putImageData(d,0,0)}
+function applyLut(c){let d=c.getImageData(0,0,cv.width,cv.height),a=d.data,n=lut.size-1;for(let i=0;i<a.length;i+=4){let r=Math.round(a[i]/255*n),g=Math.round(a[i+1]/255*n),b=Math.round(a[i+2]/255*n),idx=r+g*lut.size+b*lut.size*lut.size,v=lut.vals[idx];if(v){a[i]=v[0]*255;a[i+1]=v[1]*255;a[i+2]=v[2]*255}}c.putImageData(d,0,0)}
+function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
+
+// Reliable single-screen dock.
+(function(){
+ const wrap=document.querySelector('.wrap'),bars=[...document.querySelectorAll('.toolbar')];
+ if(bars[0]){bars[0].querySelectorAll('button').forEach(x=>x.hidden=true);bars[0].querySelectorAll('label.btn:not(.photoPicker)').forEach(x=>x.hidden=true)}
+ if(bars[1])bars[1].hidden=true;
+ const panels=[...wrap.querySelectorAll(':scope > .panel')];
+ panels.forEach(p=>{const h=p.querySelector(':scope > h2');if(h){const c=document.createElement('div');c.className='panelContent';[...p.childNodes].forEach(n=>{if(n!==h)c.appendChild(n)});p.replaceChildren(c);p.dataset.panelTitle=h.textContent.replace(/\s+/g,' ').trim().toUpperCase()}p.hidden=true});
+ const sheet=document.getElementById('toolSheet'),body=document.getElementById('toolSheetBody'),title=document.getElementById('toolSheetTitle'),dock=document.getElementById('editorDock');
+ const groups={light:['LIGHT & COLOR','RGB CURVES & LOCAL LIGHT','TONE CURVE & HSL COLOR MIXER'],color:['ADVANCED COLOR GRADING','IMPORT 3D LUT (.CUBE)','PRESET MANAGER'],film:['FILM SIMULATION & SOCIAL LOOKS'],effects:['EFFECTS STUDIO'],detail:['PRO DETAIL & RETOUCH','PERSPECTIVE & LENS GEOMETRY','CROP & GEOMETRY'],layers:['LAYERS · OBJECTS','BRUSH & TEXT','PRO TRANSFORM & BRUSH'],more:['WORKFLOW','BATCH EXPORT','EXPORT CONTROL','PROJECT WORKSPACE']};
+ const labels={light:'Light & Color',color:'Color Tools',film:'Film Simulation',effects:'Effects Studio',detail:'Detail & Crop',layers:'Layers & Brush',more:'More Tools'};
+ function close(){sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true');document.body.classList.remove('editor-panel-open');dock.querySelectorAll('button').forEach(x=>x.classList.remove('active'))}
+ function openTab(tab,btn){
+  body.replaceChildren();title.textContent=labels[tab]||'Tools';
+  const wanted=(groups[tab]||[]).map(x=>x.replace(/\s+/g,' ').trim().toUpperCase());
+  const chosen=panels.filter(p=>wanted.includes(p.dataset.panelTitle));
+  chosen.forEach(p=>{p.hidden=false;body.appendChild(p)});
+  if(tab==='film'||tab==='effects'){const p=document.getElementById(tab==='film'?'filmPanel':'effectsPanel');if(p){p.hidden=false;body.appendChild(p)}}
+  if(!chosen.length&&tab!=='film'&&tab!=='effects')body.textContent='Kontrol untuk kategori ini belum tersedia.';
+  sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');document.body.classList.add('editor-panel-open');
+  dock.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===btn));
+ }
+ dock.addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;if(b.dataset.tab==='photo'){close();const input=document.getElementById('photoFile');try{input.click()}catch(err){console.error(err)}return}openTab(b.dataset.tab,b)});
+ document.getElementById('sheetClose').addEventListener('click',close);
+ sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ window.toggleFilmLooks=f=>f===false?close():openTab('film',dock.querySelector('[data-tab="film"]'));
+ window.openEffects=()=>openTab('effects',dock.querySelector('[data-tab="effects"]'));window.closeEffects=close;
+})();
+
+// App appearance and preferences.
+(function appPreferences(){
+ const root=document.documentElement,settings=document.getElementById('appSettings');
+ const defaults={theme:'classic',accent:'blue',density:'comfortable',canvas:'dark',hints:true,confirmReset:true,restoreLast:true,compareOriginal:false,afterImport:'stay',filename:'timestamp',preview:'fit',panelPosition:'bottom',keepPanel:true,exportFormat:'image/jpeg',exportQuality:94,exportWidth:'0'};
+ let prefs={...defaults};
+ try{prefs={...prefs,...JSON.parse(localStorage.getItem('fotostudio_app_preferences')||'{}')}}catch(e){}
+ // Restore the original classic blue interface once, overriding the previous Warm Light preference.
+ try{if(localStorage.getItem('fotostudio_classic_blue_migrated_v2051')!=='1'){prefs.theme='classic';prefs.accent='blue';prefs.canvas='dark';localStorage.setItem('fotostudio_classic_blue_migrated_v2051','1');localStorage.setItem('fotostudio_app_preferences',JSON.stringify(prefs))}}catch(e){prefs.theme='classic';prefs.accent='blue';prefs.canvas='dark'}
+ const $p=id=>document.getElementById(id);
+ function apply(){
+  root.dataset.theme=prefs.theme||'warm';root.dataset.density=prefs.density||'comfortable';
+  const colors={champagne:'#b58a52',sage:'#718b76',terracotta:'#bd795e',blue:'#7894ad',plum:'#987d9e'};
+  root.style.setProperty('--gold',colors[prefs.accent]||colors.champagne);
+  document.body.classList.toggle('hide-hints',!prefs.hints);
+  const stage=$p('stage');if(stage){const bg={warm:'#e2dbcf',dark:'#101b2b',light:'#f8f7f3',checker:'repeating-conic-gradient(#d8d3ca 0% 25%,#f4f1eb 0% 50%) 0 / 22px 22px'};stage.style.background=bg[prefs.canvas]||bg.warm}
+  const preview=$p('stage');if(preview){preview.style.aspectRatio=prefs.preview==='square'?'1 / 1':prefs.preview==='wide'?'16 / 9':'';if(prefs.preview!=='fit')preview.style.height='auto';else preview.style.height='clamp(250px,54vh,560px)'}
+  if(prefs.panelPosition==='center')$p('toolSheetCard').style.margin='auto';else $p('toolSheetCard').style.margin='0 auto';
+ }
+ function populate(){
+  const map={prefTheme:'theme',prefAccent:'accent',prefDensity:'density',prefCanvas:'canvas',prefHints:'hints',prefConfirmReset:'confirmReset',prefRestoreLast:'restoreLast',prefCompareOriginal:'compareOriginal',prefAfterImport:'afterImport',prefFilename:'filename',prefPreview:'preview',prefPanelPosition:'panelPosition',prefKeepPanel:'keepPanel',prefExportFormat:'exportFormat',prefExportQuality:'exportQuality',prefExportWidth:'exportWidth'};
+  Object.entries(map).forEach(([id,k])=>{const el=$p(id);if(!el)return;if(el.type==='checkbox')el.checked=!!prefs[k];else el.value=prefs[k]??defaults[k]});
+  $p('prefExportQualityValue').textContent=(prefs.exportQuality||94)+'%';
+ }
+ function read(){
+  const map={prefTheme:'theme',prefAccent:'accent',prefDensity:'density',prefCanvas:'canvas',prefHints:'hints',prefConfirmReset:'confirmReset',prefRestoreLast:'restoreLast',prefCompareOriginal:'compareOriginal',prefAfterImport:'afterImport',prefFilename:'filename',prefPreview:'preview',prefPanelPosition:'panelPosition',prefKeepPanel:'keepPanel',prefExportFormat:'exportFormat',prefExportQuality:'exportQuality',prefExportWidth:'exportWidth'};
+  Object.entries(map).forEach(([id,k])=>{const el=$p(id);if(el)prefs[k]=el.type==='checkbox'?el.checked:el.type==='range'?Number(el.value):el.value});
+ }
+ window.openAppSettings=()=>{populate();settings.classList.add('open');settings.setAttribute('aria-hidden','false')};
+ $p('topMenuButton').addEventListener('click',()=>window.openAppSettings());
+ window.closeAppSettings=()=>{settings.classList.remove('open');settings.setAttribute('aria-hidden','true')};
+ window.saveAppPreferences=()=>{read();apply();try{if(prefs.restoreLast)localStorage.setItem('fotostudio_app_preferences',JSON.stringify(prefs));else localStorage.removeItem('fotostudio_app_preferences');if(typeof window.applyExportPreferences==='function')window.applyExportPreferences();closeAppSettings();}catch(e){alert('Pengaturan tidak bisa disimpan: '+e.message)}};
+ window.resetAppPreferences=()=>{prefs={...defaults};populate();apply();try{localStorage.setItem('fotostudio_app_preferences',JSON.stringify(prefs))}catch(e){}};
+  window.getFotoStudioPreference=k=>prefs[k];
+  let exportSequence=0;window.fotostudioFileName=ext=>{const stamp=new Date(),date=stamp.getFullYear()+String(stamp.getMonth()+1).padStart(2,'0')+String(stamp.getDate()).padStart(2,'0')+'-'+String(stamp.getHours()).padStart(2,'0')+String(stamp.getMinutes()).padStart(2,'0')+String(stamp.getSeconds()).padStart(2,'0');return prefs.filename==='simple'?'FotoStudio-'+(++exportSequence)+ext:'FotoStudio-'+date+ext};
+  window.fotostudioAfterImport=()=>{if(prefs.compareOriginal){compareMode=true;ctx.save();ctx.clearRect(0,0,cv.width,cv.height);ctx.filter='none';ctx.drawImage(base,0,0,cv.width,cv.height);ctx.restore();$('stage').setAttribute('data-compare','before')}
+   if(prefs.afterImport==='light'||prefs.afterImport==='film'){const b=document.querySelector('#editorDock [data-tab="'+(prefs.afterImport==='light'?'light':'film')+'"]');if(b)b.click()}
+  };
+  const toolBody=document.getElementById('toolSheetBody');toolBody.addEventListener('click',e=>{if(!prefs.keepPanel&&e.target.closest('.grid button'))document.getElementById('sheetClose').click()});
+ window.applyExportPreferences=()=>{read();$p('exportFormat').value=prefs.exportFormat;$p('exportQuality').value=prefs.exportQuality;$p('exportQualityValue').textContent=prefs.exportQuality+'%';$p('exportWidth').value=prefs.exportWidth;};
+ document.querySelectorAll('[data-settings-page]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-settings-page]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-settings-content]').forEach(x=>x.classList.toggle('active',x.dataset.settingsContent===b.dataset.settingsPage))}));
+ $p('prefExportQuality').addEventListener('input',e=>$p('prefExportQualityValue').textContent=e.target.value+'%');
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAppSettings()});
+ apply();populate();
+})();
+
+</script></body></html>
