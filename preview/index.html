@@ -384,7 +384,46 @@ body.editor-panel-open .wrap{padding-bottom:10px!important}
     white-space:normal!important;scroll-snap-align:start!important;
   }
 }
-</style></head><body><div id="previewNoticeBar">MODE PREVIEW · Coba fitur di sini — perubahan tidak membuat APK otomatis.</div>
+</style><style id="new-home-dashboard">
+/* FotoStudio Pro+ redesigned home dashboard */
+body:not(.editor-mode){background:#f4f7fc!important;color:#172743!important;padding:0!important;overflow-x:hidden}
+body:not(.editor-mode)>header,body:not(.editor-mode)>.wrap,body:not(.editor-mode)>#editorDock{display:none!important}
+#homeScreen{min-height:100dvh;padding:calc(12px + env(safe-area-inset-top)) 0 calc(82px + env(safe-area-inset-bottom));background:linear-gradient(145deg,#f6f9ff,#edf3ff 60%,#f8fbff);color:#172743;font-family:system-ui,-apple-system,sans-serif}
+.homeHeader{position:relative!important;top:auto!important;display:flex!important;align-items:center;justify-content:space-between;background:transparent!important;border:0!important;padding:8px 18px 18px!important;box-shadow:none!important}
+.brandLockup{display:flex;align-items:center;gap:11px}.brandPencil{width:45px;height:45px;border-radius:14px;background:#e4efff;display:grid;place-items:center}.brandPencil svg{width:28px;height:28px;fill:none;stroke:#1769e8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.brandLockup strong{font-size:20px;letter-spacing:-.7px}.brandLockup em{font-style:normal;color:#1769e8}.brandLockup small,.sectionHeading small,.featureCard small,.homeTip small,.subPageHead small{display:block;color:#71809a;font-size:11px;margin-top:2px}
+.homeHeadActions{display:flex;gap:7px}.homeHeadActions button{width:38px;height:38px;border:0;border-radius:12px;background:#fff;color:#233b60;font-size:21px;box-shadow:0 4px 14px #31578b12}
+.homeMain{max-width:760px;margin:auto;padding:0 17px}.heroCard{min-height:210px;border-radius:25px;position:relative;overflow:hidden;background:linear-gradient(115deg,#245fc7,#3289ed 58%,#9bc9ff);box-shadow:0 12px 25px #3479d526;color:white;padding:23px 20px;display:flex;align-items:center}
+.heroCopy{position:relative;z-index:2;max-width:65%}.heroEyebrow{font-size:9px;font-weight:800;letter-spacing:1.5px;opacity:.82}.heroCopy h2{font-size:27px;line-height:1.12;letter-spacing:-.8px;margin:10px 0}.heroCopy p{font-size:12px;line-height:1.45;max-width:220px;color:#e5f1ff;margin:0 0 16px}.heroButton{border:0!important;border-radius:30px!important;background:#fff!important;color:#1559bd!important;padding:11px 18px!important;font-weight:800!important;box-shadow:0 4px 12px #164d9d22}.heroButton span{font-size:20px;margin-left:8px;vertical-align:-1px}
+.heroArtwork{position:absolute;right:12px;top:25px;width:42%;height:80%;display:grid;place-items:center;transform:rotate(7deg)}.photoFrame{position:absolute;width:145px;height:155px;max-width:100%;border:7px solid #fff;border-radius:17px;background:linear-gradient(#b9e1ff 0 53%,#e6f4ff 53%);box-shadow:0 12px 22px #123c7a38;overflow:hidden}.backFrame{transform:translate(14px,-12px) rotate(8deg);opacity:.55}.sun{position:absolute;right:22px;top:20px;width:23px;height:23px;background:#ffca63;border-radius:50%}.mountain{position:absolute;bottom:-20px;width:115px;height:90px;background:#4e85d8;transform:rotate(45deg);border-radius:12px}.m1{left:3px}.m2{right:-28px;bottom:-29px;background:#315db7}
+.sectionHeading{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 12px}.sectionHeading strong{font-size:16px}.sectionDot{width:30px;height:30px;border-radius:10px;background:#e4efff;color:#2876e7;display:grid;place-items:center}
+.featureGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.featureCard{min-width:0;min-height:112px;border:1px solid #e2eaf7!important;border-radius:19px!important;background:#fff!important;color:#1e3151!important;box-shadow:0 5px 16px #294b7810;padding:12px 6px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;white-space:normal!important}.featureCard .featureIcon{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;font-size:24px;font-weight:700}.featureCard strong{font-size:12px}.featureCard small{font-size:9px;margin:0}.featureCard.crop .featureIcon{background:#e4efff;color:#1769e8}.featureCard.effects .featureIcon{background:#eee8ff;color:#7047d5}.featureCard.filters .featureIcon{background:#e1f7ed;color:#16845d}.featureCard.adjust .featureIcon{background:#fff0df;color:#cf7419}.featureCard.film .featureIcon{background:#def5fb;color:#187d96}.featureCard.export .featureIcon{background:#eee9ff;color:#6551bb}
+.homeTip{margin:17px 1px 0;padding:13px 14px;border-radius:16px;background:#eaf2ff;display:flex;gap:11px;align-items:center;color:#285b9f}.homeTip>span{font-size:20px}.homeTip strong{font-size:11px}.homeTip small{font-size:10px;color:#6680a4}
+.homeNav{position:fixed;z-index:110;bottom:0;left:0;right:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);background:#ffffffed;backdrop-filter:blur(18px);border-top:1px solid #e5ecf7;box-shadow:0 -5px 20px #294b780c}.homeNav button{border:0!important;background:transparent!important;color:#7888a1!important;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;padding:5px!important}.homeNav button span{font-size:21px;line-height:23px}.homeNav button.selected{color:#1769e8!important;font-weight:800}
+.homeSubPage{position:fixed;inset:0;z-index:120;background:#f5f8fe;padding:calc(16px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));overflow:auto}.subPageHead{display:flex;align-items:center;gap:12px;margin-bottom:20px}.subPageHead button{width:38px;height:38px;border:0;border-radius:12px;background:#e4efff;color:#1769e8;font-size:25px}.subPageHead strong{font-size:18px}.historyList{display:grid;gap:9px}.historyItem{padding:13px 14px;border:1px solid #e1eaf7;border-radius:15px;background:#fff;display:flex;justify-content:space-between;align-items:center}.historyItem strong{font-size:12px}.historyItem small{display:block;color:#8190a7;font-size:10px;margin-top:3px}.historyEmpty{padding:30px 20px;text-align:center;background:#fff;border:1px dashed #cbd9ed;border-radius:18px;color:#71809a;font-size:12px;line-height:1.6}
+body.editor-mode #homeScreen{display:none!important}
+@media(max-width:390px){.heroCard{min-height:195px;padding:18px 16px}.heroCopy h2{font-size:23px}.heroArtwork{right:4px;width:40%}.photoFrame{width:125px;height:138px}.featureGrid{gap:8px}.featureCard{min-height:104px}.featureCard strong{font-size:11px}}
+</style></head><body>
+<section id="homeScreen" aria-label="Beranda FotoStudio">
+ <header class="homeHeader">
+  <div class="brandLockup"><span class="brandPencil" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 16.8-.8 4 4-.8L20 7.2 16.8 4 4 16.8Z"/><path d="m14.9 5.9 3.2 3.2M3.2 20.8l4-4"/></svg></span><div><strong>FotoStudio <em>Pro+</em></strong><small>Edit · Enhance · Create</small></div></div>
+  <div class="homeHeadActions"><button id="homeSettings" aria-label="Pengaturan">⚙</button><button id="homeMenu" aria-label="Menu">⋮</button></div>
+ </header>
+ <main class="homeMain">
+  <section class="heroCard"><div class="heroCopy"><span class="heroEyebrow">CREATIVE PHOTO STUDIO</span><h2>Edit Foto<br>Dengan Mudah</h2><p>Buat hasil terbaik dengan fitur lengkap dan intuitif.</p><button id="startEditing" class="heroButton">Mulai Edit <span>›</span></button></div><div class="heroArtwork" aria-hidden="true"><div class="photoFrame"><div class="sun"></div><div class="mountain m1"></div><div class="mountain m2"></div></div><div class="photoFrame backFrame"></div></div></section>
+  <div class="sectionHeading"><div><strong>Tools Kreatif</strong><small>Pilih alat untuk mulai berkarya</small></div><span class="sectionDot">✦</span></div>
+  <section class="featureGrid">
+   <button class="featureCard crop" data-home-tool="detail"><span class="featureIcon">⌗</span><strong>Crop</strong><small>Atur komposisi</small></button>
+   <button class="featureCard effects" data-home-tool="effects"><span class="featureIcon">✧</span><strong>Efek</strong><small>Sentuhan kreatif</small></button>
+   <button class="featureCard filters" data-home-tool="color"><span class="featureIcon">◉</span><strong>Filter</strong><small>Warna & gaya</small></button>
+   <button class="featureCard adjust" data-home-tool="light"><span class="featureIcon">☷</span><strong>Penyesuaian</strong><small>Cahaya & warna</small></button>
+   <button class="featureCard film" data-home-tool="film"><span class="featureIcon">▤</span><strong>Film Simulation</strong><small>Nuansa film</small></button>
+   <button class="featureCard export" data-home-tool="more"><span class="featureIcon">↥</span><strong>Simpan</strong><small>Ekspor hasil foto</small></button>
+  </section>
+  <div class="homeTip"><span>✦</span><div><strong>Ruang kreatifmu</strong><small>Semua perubahan tetap bisa diatur dan dibatalkan lewat Undo & Redo.</small></div></div>
+ </main>
+ <nav class="homeNav" aria-label="Navigasi utama"><button class="selected" data-home-page="home"><span>⌂</span>Beranda</button><button data-home-page="history"><span>◷</span>Riwayat</button><button data-home-page="gallery"><span>▧</span>Galeri</button></nav>
+ <section id="historyPage" class="homeSubPage" hidden><div class="subPageHead"><button data-back-home>‹</button><div><strong>Riwayat Edit</strong><small>Aktivitas terbaru di FotoStudio</small></div></div><div id="historyList" class="historyList"></div></section>
+</section><div id="previewNoticeBar">MODE PREVIEW · Coba fitur di sini — perubahan tidak membuat APK otomatis.</div>
 <header><div><h1>FotoStudio <span style="color:var(--gold)">PRO+</span></h1><small>Creative photo workstation · v2</small></div><button id="topMenuButton" type="button" aria-label="Pengaturan">⋮</button></header>
 <div class="wrap">
 <div class="stage" id="stage"><div class="empty" id="empty">Pilih foto untuk mulai berkarya</div><canvas id="canvas" hidden></canvas></div>
@@ -847,4 +886,25 @@ function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
  ['presets','effectChoices'].forEach(id=>{const el=$(id);if(el)mo.observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})});
 })();
 
+</script>
+<script id="home-dashboard-behavior">
+(function(){
+ const $=id=>document.getElementById(id),screen=$('homeScreen'),historyKey='fotostudio_home_history_v1';
+ function getHistory(){try{return JSON.parse(localStorage.getItem(historyKey)||'[]')}catch(e){return[]}}
+ function track(label,name){try{let a=getHistory();a.unshift({label,name:name||'Foto tanpa nama',date:new Date().toLocaleString('id-ID')});localStorage.setItem(historyKey,JSON.stringify(a.slice(0,20)))}catch(e){}}
+ window.fspTrackHistory=track;
+ function renderHistory(){const list=$('historyList'),items=getHistory();if(!items.length){list.innerHTML='<div class="historyEmpty">Belum ada aktivitas.<br>Foto yang dibuka atau diekspor akan muncul di sini.</div>';return}list.innerHTML=items.map(x=>'<div class="historyItem"><div><strong>'+String(x.label).replace(/[<>&"]/g,'')+'</strong><small>'+String(x.name).replace(/[<>&"]/g,'')+' · '+String(x.date).replace(/[<>&"]/g,'')+'</small></div><span style="color:#2876e7">›</span></div>').join('')}
+ function showHome(){ $('historyPage').hidden=true;document.querySelectorAll('.homeNav button').forEach(b=>b.classList.toggle('selected',b.dataset.homePage==='home'))}
+ function openEditor(tab){document.body.classList.add('editor-mode');if(tab){setTimeout(()=>{const b=document.querySelector('#editorDock [data-tab="'+tab+'"]');if(b)b.click()},80)}}
+ $('startEditing').addEventListener('click',()=>{openEditor();setTimeout(()=>$('photoFile').click(),100)});
+ document.querySelectorAll('[data-home-tool]').forEach(b=>b.addEventListener('click',()=>openEditor(b.dataset.homeTool)));
+ $('homeSettings').addEventListener('click',()=>{openEditor();setTimeout(()=>window.openAppSettings&&window.openAppSettings(),80)});
+ $('homeMenu').addEventListener('click',()=>{openEditor();setTimeout(()=>window.openAppSettings&&window.openAppSettings(),80)});
+ document.querySelectorAll('[data-home-page]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.homeNav button').forEach(x=>x.classList.toggle('selected',x===b));if(b.dataset.homePage==='history'){$('historyPage').hidden=false;renderHistory()}else if(b.dataset.homePage==='gallery'){ $('photoFile').click();}else showHome()}));
+ document.querySelectorAll('[data-back-home]').forEach(b=>b.addEventListener('click',showHome));
+ const oldLoad=window.loadImage;
+ document.addEventListener('change',e=>{if(e.target&&e.target.id==='photoFile'&&e.target.files&&e.target.files[0])track('Foto dibuka',e.target.files[0].name)});
+ const originalSave=window.save;
+ if(typeof originalSave==='function')window.save=function(type){if(window.base)track('Foto diekspor',type==='image/png'?'Hasil PNG':'Hasil foto');return originalSave.apply(this,arguments)};
+})();
 </script></body></html>
