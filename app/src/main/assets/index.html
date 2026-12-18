@@ -325,7 +325,7 @@ body.editor-panel-open .wrap{padding-bottom:10px!important}
 </nav>
 
 <script>
-const $=id=>document.getElementById(id),cv=$('canvas'),ctx=cv.getContext('2d',{willReadFrequently:true});let base=null,layers=[],selected=-1,drawMode=false,drawing=false,last=null,rotation=0,flipped=false,lut=null,history=[],future=[],brushMode='off',straightAngle=0;
+const $=id=>document.getElementById(id),cv=$('canvas'),ctx=cv.getContext('2d',{willReadFrequently:true});let base=null,originalBase=null,layers=[],selected=-1,drawMode=false,drawing=false,last=null,rotation=0,flipped=false,lut=null,history=[],future=[],brushMode='off',straightAngle=0;
 const tone={black:0,shadows:0,mid:0,highlights:0,white:0};
 const hslMix={red:0,orange:0,yellow:0,green:0,aqua:0,blue:0,purple:0,magenta:0};
 const hslHue={red:0,orange:0,yellow:0,green:0,aqua:0,blue:0,purple:0,magenta:0};
@@ -417,9 +417,47 @@ function saveAdvancedData(data,type){if(!data.startsWith(type)){alert('Format '+
 const ranges=[['exposure','Exposure',-100,100],['contrast','Contrast',40,180],['saturation','Saturation',0,200],['temperature','Temperature',-100,100],['highlights','Highlights',-100,100],['shadows','Shadows',-100,100],['vignette','Vignette',0,100],['grain','Grain',0,50],['blur','Soft focus',0,10]];
 ranges.forEach(([k,n,min,max])=>{let l=document.createElement('label');l.innerHTML='<span>'+n+'</span><span id="val-'+k+'">'+adj[k]+'</span>';let r=document.createElement('input');r.type='range';r.min=min;r.max=max;r.value=adj[k];r.oninput=()=>{adj[k]=+r.value;$('val-'+k).textContent=r.value;render()};$('controls').append(l,r)});
 Object.keys(looks).forEach(n=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>{preset=n;document.querySelectorAll('#presets button').forEach(x=>x.classList.toggle('active',x===b));render()};if(n===preset)b.classList.add('active');$('presets').append(b)});
-function snapshot(){history.push(JSON.stringify({layers:layers.map(x=>({...x})),adj:{...adj},preset,rotation,flipped,detail:{...detail}}));if(history.length>25)history.shift();future=[]}
-function undo(){if(!history.length)return;future.push(JSON.stringify({layers:layers.map(x=>({...x})),adj:{...adj},preset,rotation,flipped,detail:{...detail}}));let s=JSON.parse(history.pop());layers=s.layers;Object.assign(adj,s.adj);if(s.detail)Object.assign(detail,s.detail);preset=s.preset;rotation=s.rotation;flipped=s.flipped;sync();render()}
-function redo(){if(!future.length)return;history.push(JSON.stringify({layers:layers.map(x=>({...x})),adj:{...adj},preset,rotation,flipped,detail:{...detail}}));let s=JSON.parse(future.pop());layers=s.layers;Object.assign(adj,s.adj);if(s.detail)Object.assign(detail,s.detail);preset=s.preset;rotation=s.rotation;flipped=s.flipped;sync();render()}
+function captureState(){
+ return {base,canvasWidth:cv.width,canvasHeight:cv.height,layers:layers.map(o=>({...o,points:o.points?o.points.map(p=>({...p})):o.points})),selected,
+  adj:{...adj},preset,rotation,flipped,detail:{...detail},tone:{...tone},hslMix:{...hslMix},hslHue:{...hslHue},hslLum:{...hslLum},
+  curves:Object.fromEntries(Object.entries(curves).map(([k,v])=>[k,{...v}])),grade:{...grade},lut,
+  filterStrength,activeEffect,fx:{...fx},straightAngle,perspectiveX,perspectiveY};
+}
+function snapshot(){history.push(captureState());if(history.length>40)history.shift();future=[]}
+function restoreState(s){
+ base=s.base||base;if(!originalBase)originalBase=base;cv.width=s.canvasWidth||base.width;cv.height=s.canvasHeight||base.height;
+ layers=s.layers.map(o=>({...o,points:o.points?o.points.map(p=>({...p})):o.points}));selected=s.selected;
+ Object.assign(adj,s.adj);preset=s.preset;rotation=s.rotation;flipped=s.flipped;Object.assign(detail,s.detail);
+ Object.assign(tone,s.tone);Object.assign(hslMix,s.hslMix);Object.assign(hslHue,s.hslHue);Object.assign(hslLum,s.hslLum);
+ Object.keys(curves).forEach(k=>Object.assign(curves[k],s.curves[k]));Object.assign(grade,s.grade);lut=s.lut;
+ filterStrength=s.filterStrength;activeEffect=s.activeEffect;Object.assign(fx,s.fx);straightAngle=s.straightAngle;perspectiveX=s.perspectiveX;perspectiveY=s.perspectiveY;
+ sync();syncAllControls();renderLayers();render();
+}
+function undo(){if(!history.length)return;future.push(captureState());restoreState(history.pop())}
+function redo(){if(!future.length)return;history.push(captureState());restoreState(future.pop())}
+function syncAllControls(){
+ const set=(id,v)=>{const el=$(id);if(el)el.value=v};
+ Object.keys(tone).forEach(k=>{const id='tone-'+k;set(id,tone[k]);if($(id))$(id).textContent=tone[k]});
+ Object.keys(hslMix).forEach(k=>{[['sat',hslMix[k]],['hue',hslHue[k]],['lum',hslLum[k]]].forEach(([suffix,value])=>{const id='hsl-'+suffix+'-'+k;set(id,value);if($(id))$(id).textContent=value})});
+ Object.keys(grade).forEach(k=>{set('grade-'+k,grade[k]);const v=$('grade-'+k);if(v)v.textContent=grade[k]});
+ Object.keys(detail).forEach(k=>{set('detail-'+k,detail[k]);const v=$('detail-'+k);if(v)v.textContent=detail[k]});
+ Object.keys(curves).forEach(ch=>Object.keys(curves[ch]).forEach(k=>{const id='curve-'+ch+'-'+k;set(id,curves[ch][k]);if($(id))$(id).textContent=curves[ch][k]}));
+ set('filterStrength',filterStrength);if($('filterStrengthValue'))$('filterStrengthValue').textContent=filterStrength+'%';
+ set('fxIntensity',fx.intensity);set('fxDirection',fx.direction);set('fxSize',fx.size);set('fxBlend',fx.blend);
+ ['intensity','direction','size','blend'].forEach(k=>{const v=$('fx'+k[0].toUpperCase()+k.slice(1)+'Value');if(v)v.textContent=fx[k]+(k==='direction'?'°':'')});
+ set('straighten',straightAngle);set('perspectiveX',perspectiveX);set('perspectiveY',perspectiveY);
+ if($('straightValue'))$('straightValue').textContent=straightAngle.toFixed(1)+'°';
+ ['perspectiveX','perspectiveY'].forEach(k=>{if($(k+'Value'))$(k+'Value').textContent=String(k==='perspectiveX'?perspectiveX:perspectiveY)});
+ if($('lutStatus'))$('lutStatus').textContent=lut?'LUT aktif':'Belum ada LUT dimuat.';
+ document.querySelectorAll('#effectChoices button').forEach(b=>b.classList.toggle('active',b.textContent===((effectOptions.find(x=>x[0]===activeEffect)||effectOptions[0])[1])));
+}
+// Capture a complete pre-interaction state for all continuous color/effect controls.
+(function(){
+ const isHistoryControl=e=>e.target&&e.target.matches('input[type="range"]')&&!['exportQuality'].includes(e.target.id);
+ document.addEventListener('pointerdown',e=>{if(isHistoryControl(e))snapshot()},true);
+ document.addEventListener('keydown',e=>{if(isHistoryControl(e)&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key))snapshot()},true);
+ document.addEventListener('click',e=>{if(e.target.closest('#presets button,#effectChoices button'))snapshot()},true);
+})();
 function sync(){ranges.forEach(([k])=>{let r=$('controls').querySelectorAll('input')[ranges.findIndex(x=>x[0]===k)];r.value=adj[k];$('val-'+k).textContent=adj[k]});document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('active',b.textContent===preset));renderLayers()}
 function loadImage(file,asLayer=false){
  if(!file)return;
@@ -430,7 +468,7 @@ function loadImage(file,asLayer=false){
  reader.onload=()=>{
   const im=new Image();
   im.onload=()=>{try{
-   if(!asLayer){base=im;cv.width=im.naturalWidth||im.width;cv.height=im.naturalHeight||im.height;$('empty').hidden=true;cv.hidden=false;layers=[];selected=-1;rotation=0;flipped=false;snapshot()}
+   if(!asLayer){base=im;originalBase=im;cv.width=im.naturalWidth||im.width;cv.height=im.naturalHeight||im.height;$('empty').hidden=true;cv.hidden=false;layers=[];selected=-1;rotation=0;flipped=false;snapshot()}
    else{if(!base){alert('Pilih foto utama dulu sebelum menambah layer.');return}snapshot();layers.push({type:'image',img:im,x:cv.width*.15,y:cv.height*.15,w:cv.width*.7,h:cv.height*.7,opacity:1});selected=layers.length-1;renderLayers()}
    render();if(!asLayer&&window.fotostudioAfterImport)window.fotostudioAfterImport();
   }catch(err){console.error('FotoStudio image import:',err);alert('Foto gagal dimuat: '+err.message)}};
