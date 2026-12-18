@@ -532,11 +532,11 @@ function undo(){if(!history.length)return;future.push(captureState());restoreSta
 function redo(){if(!future.length)return;history.push(captureState());restoreState(future.pop())}
 function syncAllControls(){
  const set=(id,v)=>{const el=$(id);if(el)el.value=v};
- Object.keys(tone).forEach(k=>{set('tone-'+k,tone[k]);});
- let n=0;Object.keys(hslMix).forEach(k=>{set('hsl-sat-'+k,hslMix[k]);set('hsl-hue-'+k,hslHue[k]);set('hsl-lum-'+k,hslLum[k])});
+ Object.keys(tone).forEach(k=>{const id='tone-'+k;set(id,tone[k]);if($(id))$(id).textContent=tone[k]});
+ Object.keys(hslMix).forEach(k=>{[['sat',hslMix[k]],['hue',hslHue[k]],['lum',hslLum[k]]].forEach(([suffix,value])=>{const id='hsl-'+suffix+'-'+k;set(id,value);if($(id))$(id).textContent=value})});
  Object.keys(grade).forEach(k=>{set('grade-'+k,grade[k]);const v=$('grade-'+k);if(v)v.textContent=grade[k]});
  Object.keys(detail).forEach(k=>{set('detail-'+k,detail[k]);const v=$('detail-'+k);if(v)v.textContent=detail[k]});
- Object.keys(curves).forEach(ch=>Object.keys(curves[ch]).forEach(k=>set('curve-'+ch+'-'+k,curves[ch][k])));
+ Object.keys(curves).forEach(ch=>Object.keys(curves[ch]).forEach(k=>{const id='curve-'+ch+'-'+k;set(id,curves[ch][k]);if($(id))$(id).textContent=curves[ch][k]}));
  set('filterStrength',filterStrength);if($('filterStrengthValue'))$('filterStrengthValue').textContent=filterStrength+'%';
  set('fxIntensity',fx.intensity);set('fxDirection',fx.direction);set('fxSize',fx.size);set('fxBlend',fx.blend);
  ['intensity','direction','size','blend'].forEach(k=>{const v=$('fx'+k[0].toUpperCase()+k.slice(1)+'Value');if(v)v.textContent=fx[k]+(k==='direction'?'°':'')});
@@ -688,7 +688,7 @@ function resetAdjust(record=true){
   Object.assign(grade,{vibrance:0,tint:0,shadowHue:220,shadowAmount:0,highlightHue:38,highlightAmount:0,red:0,green:0,blue:0});$('gradeControls').querySelectorAll('input').forEach((r,i)=>{r.value=grade[Object.keys(grade)[i]];$('grade-'+Object.keys(grade)[i]).textContent=r.value});$('detailControls').querySelectorAll('input').forEach((r,i)=>{r.value=0;$('detail-'+Object.keys(detail)[i]).textContent='0'});
   Object.keys(defaults).forEach(k=>adj[k]=defaults[k]);
   preset='PROVIA';
-  filterStrength=100;activeEffect='none';resetEffect(false);
+  filterStrength=100;activeEffect='none';resetEffect(false);clearEffect();
   lut=null;
   $('lutStatus').textContent='Belum ada LUT dimuat.';
   sync();syncAllControls();
