@@ -51,7 +51,10 @@ body{padding-bottom:86px}
 #editorDock button.active{background:#3a3022;color:var(--gold)}
 #toolSheet{position:fixed;inset:0;z-index:75;background:#0009;display:none;align-items:flex-end}
 #toolSheet.open{display:flex}
-#toolSheetCard{width:100%;max-height:min(72vh,720px);overflow:auto;background:#171b23;border:1px solid #39414e;border-radius:18px 18px 0 0;padding:10px 12px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px #0009}
+body.editor-panel-open .stage{height:clamp(180px,32vh,340px);margin-bottom:6px}
+body.editor-panel-open .stage canvas{max-height:29vh}
+body.editor-panel-open .wrap{padding-bottom:48vh}
+#toolSheetCard{width:100%;max-height:min(46vh,440px);overflow:auto;background:#171b23;border:1px solid #39414e;border-radius:18px 18px 0 0;padding:10px 12px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px #0009}
 #toolSheetHead{position:sticky;top:-10px;z-index:4;background:#171b23;display:flex;justify-content:space-between;align-items:center;padding:7px 0 11px;border-bottom:1px solid var(--line);margin-bottom:8px}
 #toolSheetTitle{font-weight:800;color:var(--gold);font-size:14px}
 #toolSheetBody>.panel,#toolSheetBody>#filmPanel,#toolSheetBody>#effectsPanel{margin:8px 0}
@@ -84,8 +87,8 @@ header{padding:8px 13px}
 .toolbar:first-of-type label{margin:0}
 #toolSheetBody .panel{border-radius:12px}
 #toolSheetBody .panelContent{display:block!important}
-#toolSheetBody #filmPanel,#toolSheetBody #effectsPanel{display:block!important}
-#toolSheetBody #filmPanel[hidden],#toolSheetBody #effectsPanel[hidden]{display:block!important}
+#toolSheetBody #filmPanel:not([hidden]),#toolSheetBody #effectsPanel:not([hidden]){display:block}
+#toolSheetBody #filmPanel[hidden],#toolSheetBody #effectsPanel[hidden]{display:none!important}
 #toolSheetBody .panel>summary{display:none}
 #toolSheetBody .panelContent{border:0;padding:4px 2px 12px}
 #quickActions button{flex:1 1 auto}
@@ -105,14 +108,14 @@ body{padding-bottom:86px;overflow-x:hidden}
 #editorDock button.active{background:#3a3022;color:var(--gold)}
 #toolSheet{position:fixed;inset:0;z-index:75;display:none;align-items:flex-end;background:#0009}
 #toolSheet.open{display:flex}
-#toolSheetCard{width:100%;max-height:64vh;overflow:auto;background:#171b23;border:1px solid #39414e;border-radius:18px 18px 0 0;padding:10px 12px calc(16px + env(safe-area-inset-bottom))}
+#toolSheetCard{width:100%;max-height:min(46vh,440px);overflow:auto;background:#171b23;border:1px solid #39414e;border-radius:18px 18px 0 0;padding:10px 12px calc(16px + env(safe-area-inset-bottom))}
 #toolSheetHead{position:sticky;top:-10px;z-index:5;display:flex;justify-content:space-between;align-items:center;background:#171b23;padding:7px 0 11px;border-bottom:1px solid var(--line)}
 #toolSheetTitle{font-weight:800;color:var(--gold)}
 #toolSheetBody>.panel{display:block!important;margin:8px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
 #toolSheetBody .panel[hidden]{display:none!important}
 #toolSheetBody .panelContent{display:block!important;border:0;padding:2px}
 #toolSheetBody .panelContent>h2{display:none}
-#toolSheetBody #filmPanel,#toolSheetBody #effectsPanel{display:block!important}
+#toolSheetBody #filmPanel:not([hidden]),#toolSheetBody #effectsPanel:not([hidden]){display:block}
 #toolSheetBody .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 #sheetClose{padding:8px 12px}
 @media(min-width:760px){#editorDock{left:50%;right:auto;transform:translateX(-50%);width:min(760px,96vw);border:1px solid var(--line);border-radius:16px 16px 0 0}#toolSheetCard{width:min(760px,100%);margin:0 auto}}
@@ -558,7 +561,7 @@ function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
  const sheet=document.getElementById('toolSheet'),body=document.getElementById('toolSheetBody'),title=document.getElementById('toolSheetTitle'),dock=document.getElementById('editorDock');
  const groups={light:['LIGHT & COLOR','RGB CURVES & LOCAL LIGHT','TONE CURVE & HSL COLOR MIXER'],color:['ADVANCED COLOR GRADING','IMPORT 3D LUT (.CUBE)','PRESET MANAGER'],film:['FILM SIMULATION & SOCIAL LOOKS'],effects:['EFFECTS STUDIO'],detail:['PRO DETAIL & RETOUCH','PERSPECTIVE & LENS GEOMETRY','CROP & GEOMETRY'],layers:['LAYERS · OBJECTS','BRUSH & TEXT','PRO TRANSFORM & BRUSH'],more:['WORKFLOW','BATCH EXPORT','EXPORT CONTROL','PROJECT WORKSPACE']};
  const labels={light:'Light & Color',color:'Color Tools',film:'Film Simulation',effects:'Effects Studio',detail:'Detail & Crop',layers:'Layers & Brush',more:'More Tools'};
- function close(){sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true');dock.querySelectorAll('button').forEach(x=>x.classList.remove('active'))}
+ function close(){sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true');document.body.classList.remove('editor-panel-open');dock.querySelectorAll('button').forEach(x=>x.classList.remove('active'))}
  function openTab(tab,btn){
   body.replaceChildren();title.textContent=labels[tab]||'Tools';
   const wanted=(groups[tab]||[]).map(x=>x.replace(/\s+/g,' ').trim().toUpperCase());
@@ -566,7 +569,7 @@ function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
   chosen.forEach(p=>{p.hidden=false;body.appendChild(p)});
   if(tab==='film'||tab==='effects'){const p=document.getElementById(tab==='film'?'filmPanel':'effectsPanel');if(p){p.hidden=false;body.appendChild(p)}}
   if(!chosen.length&&tab!=='film'&&tab!=='effects')body.textContent='Kontrol untuk kategori ini belum tersedia.';
-  sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');
+  sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');document.body.classList.add('editor-panel-open');
   dock.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===btn));
  }
  dock.addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;if(b.dataset.tab==='photo'){close();const input=document.getElementById('photoFile');try{input.click()}catch(err){console.error(err)}return}openTab(b.dataset.tab,b)});
