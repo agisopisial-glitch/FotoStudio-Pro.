@@ -1,7 +1,42 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#111318"><title>FotoStudio Pro+</title>
 <style>
-:root{--bg:#111318;--panel:#1b1f28;--line:#303744;--gold:#e6b86a;--muted:#9da7b6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f6f7f9;font:14px system-ui}header{position:sticky;top:0;z-index:5;background:#171a21;border-bottom:1px solid var(--line);padding:12px 14px;display:flex;justify-content:space-between;align-items:center}h1{font-size:18px;margin:0}small,.hint{color:var(--muted)}.wrap{max-width:900px;margin:auto;padding:12px}.stage{background:#080a0e;border:1px solid var(--line);border-radius:14px;min-height:220px;display:grid;place-items:center;overflow:hidden;position:relative}.stage canvas{display:block;max-width:100%;max-height:55vh;touch-action:none}.empty{color:var(--muted);padding:40px;text-align:center}.toolbar{display:flex;gap:7px;overflow:auto;padding:10px 0}.toolbar button,.btn{white-space:nowrap;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#292f3a;color:#fff;font-weight:650}.primary{background:var(--gold)!important;color:#171717!important;border-color:var(--gold)!important}.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px;margin:10px 0}.panel h2{font-size:13px;color:var(--gold);letter-spacing:.08em;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.grid button{font-size:11px;padding:9px 4px}.grid button.active{background:var(--gold);color:#111}label{display:flex;justify-content:space-between;color:#d9dce2;margin:10px 0 4px}input[type=range]{width:100%;accent-color:var(--gold)}input[type=file]{display:none}input[type=text],select{background:#10141b;color:white;border:1px solid var(--line);border-radius:8px;padding:9px;max-width:100%}.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.layer{display:flex;justify-content:space-between;gap:8px;padding:9px;background:#11151c;border-radius:8px;margin:6px 0}.layer.sel{outline:1px solid var(--gold)}.hint{font-size:11px;line-height:1.5}.pill{font-size:10px;color:var(--muted)}button:disabled{opacity:.4}[hidden]{display:none!important}
+:root{--bg:#111318;--panel:#1b1f28;--line:#303744;--gold:#e6b86a;--muted:#9da7b6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f6f7f9;font:14px system-ui}
+header{position:sticky;top:0;z-index:20;background:#171a21;border-bottom:1px solid var(--line);padding:9px 14px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:17px;margin:0}small,.hint{color:var(--muted)}
+.wrap{max-width:900px;margin:auto;padding:8px 10px 30px}
+.stage{background:#080a0e;border:1px solid var(--line);border-radius:13px;min-height:170px;height:34vh;max-height:310px;display:grid;place-items:center;overflow:hidden;position:sticky;top:58px;z-index:10;box-shadow:0 5px 18px #0008}
+.stage canvas{display:block;max-width:100%;max-height:31vh;touch-action:none;object-fit:contain}
+.empty{color:var(--muted);padding:25px;text-align:center}
+.toolbar{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;padding:7px 0;scrollbar-width:none}
+.toolbar::-webkit-scrollbar{display:none}
+button,.btn{white-space:nowrap;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#292f3a;color:#fff;font:600 13px system-ui}
+.toolbar button,.toolbar .btn{padding:9px 12px}
+.primary{background:var(--gold)!important;color:#171717!important;border-color:var(--gold)!important}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0;margin:8px 0;overflow:hidden}
+.panel>summary{list-style:none;cursor:pointer;padding:13px 14px;color:var(--gold);font-size:12px;font-weight:750;letter-spacing:.07em;display:flex;align-items:center;justify-content:space-between;min-height:43px}
+.panel>summary::-webkit-details-marker{display:none}
+.panel>summary:after{content:'＋';font-size:17px;color:var(--muted);font-weight:400}
+.panel[open]>summary:after{content:'−'}
+.panelContent{padding:0 13px 13px;border-top:1px solid #303744}
+.panelContent>h2{display:none}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.grid button{font-size:11px;padding:8px 3px;white-space:normal}
+.grid button.active{background:var(--gold);color:#111}
+label{display:flex;justify-content:space-between;gap:8px;color:#d9dce2;margin:8px 0 4px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--gold)}
+input[type=file]{display:none}
+input[type=text],select{background:#10141b;color:white;border:1px solid var(--line);border-radius:8px;padding:9px;max-width:100%}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.layer{display:flex;justify-content:space-between;gap:8px;padding:9px;background:#11151c;border-radius:8px;margin:6px 0}
+.layer.sel{outline:1px solid var(--gold)}
+.hint{font-size:11px;line-height:1.45}
+.pill{font-size:10px;color:var(--muted)}
+button:disabled{opacity:.4}
+[hidden]{display:none!important}
+@media(min-width:700px){.stage{height:42vh;max-height:430px;top:62px}.stage canvas{max-height:40vh}.wrap{padding:12px 18px 40px}}
 </style></head><body>
 <header><div><h1>FotoStudio <span style="color:var(--gold)">PRO+</span></h1><small>Creative photo workstation · v2</small></div><span>✦</span></header>
 <div class="wrap">
@@ -251,4 +286,27 @@ function hslRgb(h,s,l){h=((h%360)+360)%360/360;var q=l<.5?l*(1+s):l+s-l*s,p=2*l-
 function applyDetail(){var sh=detail.sharpness/100,cl=detail.clarity/100,dh=detail.dehaze/100,fd=detail.fade/100;if(!sh&&!cl&&!dh&&!fd)return;var w=cv.width,h=cv.height,d=ctx.getImageData(0,0,w,h),src=d.data,out=new Uint8ClampedArray(src),idx;for(var y=1;y<h-1;y++){for(var x=1;x<w-1;x++){idx=(y*w+x)*4;for(var ch=0;ch<3;ch++){var v=src[idx+ch];if(sh||cl){var sum=src[idx-w*4+ch]+src[idx+w*4+ch]+src[idx-4+ch]+src[idx+4+ch];var blur=sum/4;v+=(v-blur)*(sh*.9+cl*.55)}if(dh){v=(v-128)*(1+dh*.42)+128+dh*5}if(fd)v=v*(1-fd*.22)+128*(fd*.22);out[idx+ch]=Math.max(0,Math.min(255,v))}}}d.data.set(out);ctx.putImageData(d,0,0)}
 function applyLut(c){let d=c.getImageData(0,0,cv.width,cv.height),a=d.data,n=lut.size-1;for(let i=0;i<a.length;i+=4){let r=Math.round(a[i]/255*n),g=Math.round(a[i+1]/255*n),b=Math.round(a[i+2]/255*n),idx=r+g*lut.size+b*lut.size*lut.size,v=lut.vals[idx];if(v){a[i]=v[0]*255;a[i+1]=v[1]*255;a[i+2]=v[2]*255}}c.putImageData(d,0,0)}
 function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
+
+// Compact mobile editor: pin the preview and turn long tool panels into accordions.
+(function compactEditorUI(){
+  document.querySelectorAll('.panel').forEach(panel=>{
+    if(panel.tagName.toLowerCase()==='details')return;
+    const heading=panel.querySelector(':scope > h2');
+    if(!heading)return;
+    const title=heading.textContent.trim();
+    const children=Array.from(panel.childNodes).filter(n=>n!==heading);
+    const summary=document.createElement('summary');summary.textContent=title;
+    const content=document.createElement('div');content.className='panelContent';
+    children.forEach(n=>content.appendChild(n));
+    panel.innerHTML='';panel.append(summary,content);
+    panel.setAttribute('aria-label',title);
+    panel.open=false;
+  });
+  // Keep only the core editing actions prominent; the rest remain available in tool panels.
+  const bars=document.querySelectorAll('.toolbar');
+  if(bars[0])bars[0].setAttribute('aria-label','Aksi utama');
+  if(bars[1])bars[1].setAttribute('aria-label','Undo, compare, reset, export');
+  const stage=document.getElementById('stage');
+  if(stage){stage.addEventListener('click',()=>{if(!document.getElementById('canvas').hidden)stage.classList.add('has-photo')})}
+})();
 </script></body></html>
