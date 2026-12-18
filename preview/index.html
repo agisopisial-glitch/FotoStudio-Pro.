@@ -281,6 +281,18 @@ body.editor-panel-open .wrap{padding-bottom:10px!important}
 .foto-select-toast{position:fixed;left:50%;bottom:calc(94px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:140;padding:9px 14px;border-radius:20px;background:#202a38;color:white;font:600 12px system-ui;box-shadow:0 5px 18px #0003;pointer-events:none;animation:fotoToastIn .18s ease-out}
 @keyframes fotoToastIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 
+</style>
+<style id="film-panel-visibility-guard">
+/* Keep the selected film/effects tool visible after it is moved into the sheet. */
+#toolSheet.open #toolSheetBody #filmPanel:not([hidden]),
+#toolSheet.open #toolSheetBody #effectsPanel:not([hidden]){
+ display:block!important;visibility:visible!important;opacity:1!important;
+ position:relative!important;z-index:2!important;
+}
+#toolSheet.open #toolSheetBody #filmPanel:not([hidden])>*,
+#toolSheet.open #toolSheetBody #effectsPanel:not([hidden])>*{visibility:visible!important}
+#toolSheet.open #toolSheetBody #presets,
+#toolSheet.open #toolSheetBody #effectChoices{min-height:48px!important}
 </style><style id="previewNotice">#previewNoticeBar{position:relative;z-index:200;background:#dce9f8;color:#17324f;text-align:center;padding:7px 10px;font:600 12px system-ui;border-bottom:1px solid #b8cde4}html[data-theme="dark"] #previewNoticeBar{background:#22364c;color:#e8f2ff}</style><style id="film-effects-preview-fix">
 /* Definitive mobile layout: reserve real space for the canvas and use swipe rails. */
 @media(max-width:759px){
@@ -671,13 +683,25 @@ function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
  const labels={light:'Light & Color',color:'Color Tools',film:'Film Simulation',effects:'Effects Studio',detail:'Detail & Crop',layers:'Layers & Brush',more:'More Tools'};
  function close(){sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true');document.body.classList.remove('editor-panel-open');dock.querySelectorAll('button').forEach(x=>x.classList.remove('active'))}
  function openTab(tab,btn){
-  body.replaceChildren();title.textContent=labels[tab]||'Tools';
+  body.replaceChildren();
+  title.textContent=labels[tab]||'Tools';
+  const special=(tab==='film'||tab==='effects');
+  const target=special?document.getElementById(tab==='film'?'filmPanel':'effectsPanel'):null;
   const wanted=(groups[tab]||[]).map(x=>x.replace(/\s+/g,' ').trim().toUpperCase());
-  const chosen=panels.filter(p=>wanted.includes(p.dataset.panelTitle));
-  chosen.forEach(p=>{p.hidden=false;body.appendChild(p)});
-  if(tab==='film'||tab==='effects'){const p=document.getElementById(tab==='film'?'filmPanel':'effectsPanel');if(p){p.hidden=false;body.appendChild(p)}}
-  if(!chosen.length&&tab!=='film'&&tab!=='effects')body.textContent='Kontrol untuk kategori ini belum tersedia.';
-  sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');document.body.classList.add('editor-panel-open');
+  const chosen=special?(target?[target]:[]):panels.filter(p=>wanted.includes(p.dataset.panelTitle));
+  chosen.forEach(p=>{
+    p.removeAttribute('hidden');
+    p.hidden=false;
+    p.style.setProperty('display','block','important');
+    body.appendChild(p);
+  });
+  if(!chosen.length)body.textContent='Kontrol untuk kategori ini belum tersedia.';
+  sheet.classList.add('open');
+  sheet.setAttribute('aria-hidden','false');
+  document.body.classList.add('editor-panel-open');
+  body.scrollTop=0;
+  const card=document.getElementById('toolSheetCard');
+  if(card)card.scrollTop=0;
   dock.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===btn));
  }
  dock.addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;if(b.dataset.tab==='photo'){close();const input=document.getElementById('photoFile');try{input.click()}catch(err){console.error(err)}return}openTab(b.dataset.tab,b)});
