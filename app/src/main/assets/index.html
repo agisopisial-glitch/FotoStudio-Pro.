@@ -13,7 +13,7 @@
 <button onclick="cropSquare()">Crop 1:1</button><button onclick="rotate()">Putar</button><button onclick="flip()">Flip</button>
 </div>
 <div class="toolbar"><button onclick="undo()">↶ Undo</button><button onclick="redo()">↷ Redo</button><button onclick="resetAdjust()">Reset warna</button><button onclick="resetAllEdits()">Reset semua edit</button><button class="primary" onclick="save('image/jpeg')">Ekspor JPG</button><button onclick="save('image/png')">Ekspor PNG</button></div>
-<div class="panel" id="filmPanel" hidden><div class="row" style="justify-content:space-between"><h2>FILM SIMULATION & SOCIAL LOOKS</h2><button onclick="toggleFilmLooks(false)">Tutup ✕</button></div><p class="hint">Pilih gaya warna. Semua look adalah interpretasi kreatif, bukan preset resmi kamera atau filter milik platform.</p><div class="grid" id="presets"></div></div>
+<div class="panel" id="filmPanel" hidden><div class="row" style="justify-content:space-between"><h2>FILM SIMULATION & SOCIAL LOOKS</h2><button onclick="toggleFilmLooks(false)">Tutup ✕</button></div><p class="hint">Pilih gaya warna. Semua look adalah interpretasi kreatif, bukan preset resmi kamera atau filter milik platform.</p><label><span>Filter strength</span><span id="filterStrengthValue">100%</span></label><input id="filterStrength" type="range" min="0" max="100" value="100"><div class="grid" id="presets"></div></div>
 <div class="panel" id="effectsPanel" hidden><div class="row" style="justify-content:space-between"><h2>EFFECTS STUDIO</h2><button onclick="closeEffects()">Tutup ✕</button></div><p class="hint">Efek kreatif untuk foto. Pilih efek, atur intensitas, arah, ukuran, dan perpaduan.</p><div class="grid" id="effectChoices"></div><label><span>Intensity</span><span id="fxIntensityValue">55</span></label><input id="fxIntensity" type="range" min="0" max="100" value="55"><label><span>Direction</span><span id="fxDirectionValue">0°</span></label><input id="fxDirection" type="range" min="0" max="359" value="0"><label><span>Size</span><span id="fxSizeValue">50</span></label><input id="fxSize" type="range" min="5" max="100" value="50"><label><span>Blend</span><span id="fxBlendValue">70</span></label><input id="fxBlend" type="range" min="0" max="100" value="70"><div class="row"><button onclick="resetEffect()">Reset effect</button><button onclick="clearEffect()">Remove effect</button></div><p class="hint" id="fxDescription">Pilih efek untuk melihat deskripsi.</p></div><div class="panel" id="geometryPanel"><h2>CROP & GEOMETRY</h2><p class="hint">Potong foto dengan rasio umum untuk feed, portrait, landscape, dan story.</p><div class="grid"><button onclick="cropRatio(1,1)">1:1 Square</button><button onclick="cropRatio(4,5)">4:5 Portrait</button><button onclick="cropRatio(3,2)">3:2 Photo</button><button onclick="cropRatio(16,9)">16:9 Wide</button><button onclick="cropRatio(9,16)">9:16 Story</button><button onclick="cropRatio(5,4)">5:4 Classic</button></div></div><div class="panel" id="detailPanel"><h2>PRO DETAIL & RETOUCH</h2><p class="hint">Kontrol detail dan tonal tambahan untuk finishing foto.</p><div id="detailControls"></div></div><div class="panel" id="colorGradePanel"><h2>ADVANCED COLOR GRADING</h2><p class="hint">Vibrance, tint, split toning, dan kontrol kanal warna.</p><div id="gradeControls"></div></div><div class="panel"><h2>LIGHT & COLOR</h2><div id="controls"></div></div>
 <div class="panel"><h2>LAYERS · OBJECTS</h2><div class="row"><button onclick="moveLayer(-1)">Naik</button><button onclick="moveLayer(1)">Turun</button><button onclick="deleteLayer()">Hapus layer</button><label class="pill">Opacity <input id="opacity" type="range" min="0" max="100" value="100" oninput="setOpacity(this.value)"></label></div><div id="layers"></div><p class="hint">Pilih layer untuk mengatur objek. Geser objek teks/stiker/layer foto langsung di kanvas. Layer foto dan objek dapat ditumpuk.</p></div>
 <div class="panel"><h2>BRUSH & TEXT</h2><div class="row"><label>Warna <input id="brushColor" type="color" value="#ffffff"></label><label>Ukuran <input id="brushSize" type="range" min="1" max="60" value="8"></label><button onclick="addText()">Tambah teks</button><button onclick="addSticker()">Tambah stiker</button></div><p class="hint">Kuas menggambar pada layer baru. Fitur hapus tersedia dengan memilih layer lalu menghapusnya.</p></div>
@@ -45,8 +45,32 @@ const looks={
 'CYBER NIGHT':'contrast(1.22) saturate(1.35) hue-rotate(18deg)',
 'BLACK & WHITE FILM':'grayscale(1) contrast(1.16)',
 'NOIR FADE':'grayscale(1) contrast(1.08) brightness(1.04) sepia(.08)',
-'FLASH SNAP':'contrast(1.24) saturate(1.06) brightness(1.08)'};
-let preset='PROVIA';
+'FLASH SNAP':'contrast(1.24) saturate(1.06) brightness(1.08)',
+'PORTRAIT SOFT':'contrast(.96) saturate(.94) brightness(1.04)',
+'PORTRAIT GOLD':'contrast(1.02) saturate(1.08) sepia(.13)',
+'PORTRAIT COOL':'contrast(1.04) saturate(.92) hue-rotate(7deg)',
+'EDITORIAL MONO':'grayscale(1) contrast(1.32) brightness(1.02)',
+'MATTE BLACK':'grayscale(1) contrast(.92) brightness(1.08)',
+'NOIR HARD':'grayscale(1) contrast(1.42)',
+'FADED COLOR':'contrast(.84) saturate(.68) brightness(1.07)',
+'SLIDE FILM':'contrast(1.22) saturate(1.2)',
+'CROSS PROCESS':'contrast(1.18) saturate(1.14) hue-rotate(14deg)',
+'LOMO POP':'contrast(1.28) saturate(1.42) vignette(1)',
+'ARCTIC BLUE':'contrast(1.08) saturate(.9) hue-rotate(18deg)',
+'FOREST MOOD':'contrast(1.12) saturate(.86) sepia(.08) hue-rotate(-12deg)',
+'DESERT DUST':'contrast(.98) saturate(.9) sepia(.28)',
+'ROSE FADE':'contrast(.94) saturate(.88) sepia(.12) hue-rotate(-12deg)',
+'LAVENDER HAZE':'contrast(.9) saturate(.94) hue-rotate(22deg) brightness(1.06)',
+'NEON TOKYO':'contrast(1.25) saturate(1.55) hue-rotate(24deg)',
+'90S DIGICAM':'contrast(1.16) saturate(1.2) brightness(1.06)',
+'DISPOSABLE FILM':'contrast(1.12) saturate(1.08) sepia(.08)',
+'FROZEN HIGHLIGHTS':'contrast(1.12) saturate(.82) hue-rotate(14deg)',
+'SUNSET FADE':'contrast(.95) saturate(1.14) sepia(.2) brightness(1.05)',
+'STUDIO CLEAN':'contrast(1.05) saturate(1.02) brightness(1.03)',
+'FOOD VIBRANT':'contrast(1.12) saturate(1.32) brightness(1.02)',
+'PRODUCT LUXE':'contrast(1.18) saturate(.9)',
+'SKIN NATURAL':'contrast(.98) saturate(.96) brightness(1.02)'};
+let preset='PROVIA',filterStrength=100;
 let activeEffect='none',fx={intensity:55,direction:0,size:50,blend:70};
 const detail={sharpness:0,clarity:0,dehaze:0,fade:0};
 const grade={vibrance:0,tint:0,shadowHue:220,shadowAmount:0,highlightHue:38,highlightAmount:0,red:0,green:0,blue:0};
@@ -54,7 +78,7 @@ function toggleFilmLooks(force){const p=$('filmPanel');p.hidden=typeof force==='
 toneDefs.forEach(([k,n,min,max])=>{let l=document.createElement('label');l.innerHTML='<span>'+n+'</span><span id="tone-'+k+'">0</span>';let r=document.createElement('input');r.type='range';r.min=min;r.max=max;r.value=0;r.oninput=()=>{tone[k]=+r.value;$('tone-'+k).textContent=r.value;render()};$('toneControls').append(l,r)});
 Object.keys(hslMix).forEach(k=>{let l=document.createElement('label');l.innerHTML='<span>'+k.toUpperCase()+' saturation</span><span id="hsl-'+k+'">0</span>';let r=document.createElement('input');r.type='range';r.min=-100;r.max=100;r.value=0;r.oninput=()=>{hslMix[k]=+r.value;$('hsl-'+k).textContent=r.value;render()};$('hslControls').append(l,r)});
 $('straighten').oninput=function(){straightAngle=+this.value;$('straightValue').textContent=straightAngle.toFixed(1)+'°';render()};
-$('exportQuality').oninput=function(){$('exportQualityValue').textContent=this.value+'%'};
+$('exportQuality').oninput=function(){$('exportQualityValue').textContent=this.value+'%'};\n$('filterStrength').oninput=function(){filterStrength=+this.value;$('filterStrengthValue').textContent=this.value+'%';render()};
 function setBrushMode(m){brushMode=m;drawMode=m!=='off';$('brushModeLabel').textContent='Mode: '+m;cv.style.cursor=drawMode?'crosshair':'default'}
 function applyToneAndHsl(){let active=Object.values(tone).some(v=>v!==0)||Object.values(hslMix).some(v=>v!==0);if(!active)return;let w=cv.width,h=cv.height,d=ctx.getImageData(0,0,w,h),a=d.data;function hueBand(h){let bands=[['red',0,22,338,360],['orange',22,48],['yellow',48,75],['green',75,165],['aqua',165,200],['blue',200,255],['purple',255,290],['magenta',290,338]];for(let b of bands){if(b.length===5?(h>=b[1]&&h<b[2]||h>=b[3]&&h<=b[4]):h>=b[1]&&h<b[2])return hslMix[b[0]]||0}return 0}
 for(let i=0;i<a.length;i+=4){let r=a[i]/255,g=a[i+1]/255,b=a[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),delta=mx-mn,lum=(mx+mn)/2,hue=0,sat=0;if(delta){sat=delta/(1-Math.abs(2*lum-1));if(mx===r)hue=60*(((g-b)/delta)%6);else if(mx===g)hue=60*((b-r)/delta+2);else hue=60*((r-g)/delta+4);if(hue<0)hue+=360}
@@ -129,7 +153,7 @@ else if(activeEffect==='fisheye'){var vg=ctx.createRadialGradient(cx,cy,Math.min
 else if(activeEffect==='cross'){var cd=ctx.getImageData(0,0,w,h),cp=cd.data;for(var ci=0;ci<cp.length;ci+=4){var ll=(cp[ci]+cp[ci+1]+cp[ci+2])/3;cp[ci]=Math.min(255,cp[ci]*1.13+18);cp[ci+1]=Math.max(0,cp[ci+1]*.92+ll*.06);cp[ci+2]=Math.min(255,cp[ci+2]*1.08+12)}ctx.putImageData(cd,0,0)}
 ctx.restore();}
 
-function render(){if(!base)return;ctx.save();ctx.clearRect(0,0,cv.width,cv.height);ctx.filter=looks[preset]+' brightness('+(1+adj.exposure/100)+') contrast('+(adj.contrast/100)+') saturate('+(adj.saturation/100)+') sepia('+(Math.max(0,adj.temperature)/450)+') hue-rotate('+(-adj.temperature*.35)+'deg) blur('+adj.blur+'px)';ctx.drawImage(base,0,0,cv.width,cv.height);ctx.filter='none';
+function render(){if(!base)return;ctx.save();ctx.clearRect(0,0,cv.width,cv.height);ctx.filter='none';ctx.drawImage(base,0,0,cv.width,cv.height);if(filterStrength>0){let fc=document.createElement('canvas');fc.width=cv.width;fc.height=cv.height;let fxctx=fc.getContext('2d');fxctx.filter=looks[preset]||'none';fxctx.drawImage(base,0,0,cv.width,cv.height);ctx.save();ctx.globalAlpha=filterStrength/100;ctx.drawImage(fc,0,0);ctx.restore()}ctx.filter='brightness('+(1+adj.exposure/100)+') contrast('+(adj.contrast/100)+') saturate('+(adj.saturation/100)+') sepia('+(Math.max(0,adj.temperature)/450)+') hue-rotate('+(-adj.temperature*.35)+'deg) blur('+adj.blur+'px)';let adjusted=document.createElement('canvas');adjusted.width=cv.width;adjusted.height=cv.height;adjusted.getContext('2d').drawImage(cv,0,0);ctx.filter='none';ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(adjusted,0,0);
 if(adj.highlights||adj.shadows){let d=ctx.getImageData(0,0,cv.width,cv.height),a=d.data;for(let i=0;i<a.length;i+=4){let lum=(a[i]+a[i+1]+a[i+2])/3/255;let h=adj.highlights/100*Math.max(0,(lum-.5)*2),s=adj.shadows/100*Math.max(0,(.5-lum)*2);let v=(h+s)*55;for(let c=0;c<3;c++)a[i+c]=Math.max(0,Math.min(255,a[i+c]+v))}ctx.putImageData(d,0,0)}
 if(lut)applyLut(ctx);
 applyDetail();
