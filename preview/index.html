@@ -898,13 +898,13 @@ function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
  function openEditor(tab){document.body.classList.add('editor-mode');if(tab){setTimeout(()=>{const b=document.querySelector('#editorDock [data-tab="'+tab+'"]');if(b)b.click()},80)}}
  $('startEditing').addEventListener('click',()=>{openEditor();setTimeout(()=>$('photoFile').click(),100)});
  document.querySelectorAll('[data-home-tool]').forEach(b=>b.addEventListener('click',()=>openEditor(b.dataset.homeTool)));
- $('homeSettings').addEventListener('click',()=>{openEditor();setTimeout(()=>window.openAppSettings&&window.openAppSettings(),80)});
- $('homeMenu').addEventListener('click',()=>{openEditor();setTimeout(()=>window.openAppSettings&&window.openAppSettings(),80)});
+ $('homeSettings').addEventListener('click',()=>window.openAppSettings&&window.openAppSettings());
+ $('homeMenu').addEventListener('click',()=>window.openAppSettings&&window.openAppSettings());
  document.querySelectorAll('[data-home-page]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.homeNav button').forEach(x=>x.classList.toggle('selected',x===b));if(b.dataset.homePage==='history'){$('historyPage').hidden=false;renderHistory()}else if(b.dataset.homePage==='gallery'){ $('photoFile').click();}else showHome()}));
  document.querySelectorAll('[data-back-home]').forEach(b=>b.addEventListener('click',showHome));
  const oldLoad=window.loadImage;
  document.addEventListener('change',e=>{if(e.target&&e.target.id==='photoFile'&&e.target.files&&e.target.files[0])track('Foto dibuka',e.target.files[0].name)});
  const originalSave=window.save;
- if(typeof originalSave==='function')window.save=function(type){if(window.base)track('Foto diekspor',type==='image/png'?'Hasil PNG':'Hasil foto');return originalSave.apply(this,arguments)};
+ if(typeof originalSave==='function')window.save=function(type){if(!document.getElementById('canvas').hidden)track('Foto diekspor',type==='image/png'?'Hasil PNG':'Hasil foto');return originalSave.apply(this,arguments)};
 })();
 </script></body></html>
