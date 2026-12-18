@@ -91,6 +91,31 @@ header{padding:8px 13px}
 #quickActions button{flex:1 1 auto}
 @media(min-width:760px){.stage{height:55vh}.stage canvas{max-height:53vh}}
 
+
+/* Single-screen editor: controls are hidden until a dock category is opened. */
+body{padding-bottom:86px;overflow-x:hidden}
+.wrap{padding-bottom:10px}
+.wrap>.panel{display:none!important}
+.stage{position:relative;top:auto;height:clamp(250px,54vh,560px);max-height:none;margin:6px 0 10px}
+.stage canvas{max-height:52vh}
+.toolbar{overflow:visible}
+#editorDock{position:fixed;left:0;right:0;bottom:0;z-index:80;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));background:#171b23;border-top:1px solid var(--line)}
+#editorDock button{min-width:0;padding:7px 1px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:#cbd2dc}
+#editorDock button .dockIcon{font-size:18px;line-height:20px}
+#editorDock button.active{background:#3a3022;color:var(--gold)}
+#toolSheet{position:fixed;inset:0;z-index:75;display:none;align-items:flex-end;background:#0009}
+#toolSheet.open{display:flex}
+#toolSheetCard{width:100%;max-height:64vh;overflow:auto;background:#171b23;border:1px solid #39414e;border-radius:18px 18px 0 0;padding:10px 12px calc(16px + env(safe-area-inset-bottom))}
+#toolSheetHead{position:sticky;top:-10px;z-index:5;display:flex;justify-content:space-between;align-items:center;background:#171b23;padding:7px 0 11px;border-bottom:1px solid var(--line)}
+#toolSheetTitle{font-weight:800;color:var(--gold)}
+#toolSheetBody>.panel{display:block!important;margin:8px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+#toolSheetBody .panel[hidden]{display:none!important}
+#toolSheetBody .panelContent{display:block!important;border:0;padding:2px}
+#toolSheetBody .panelContent>h2{display:none}
+#toolSheetBody #filmPanel,#toolSheetBody #effectsPanel{display:block!important}
+#toolSheetBody .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#sheetClose{padding:8px 12px}
+@media(min-width:760px){#editorDock{left:50%;right:auto;transform:translateX(-50%);width:min(760px,96vw);border:1px solid var(--line);border-radius:16px 16px 0 0}#toolSheetCard{width:min(760px,100%);margin:0 auto}}
 </style></head><body>
 <header><div><h1>FotoStudio <span style="color:var(--gold)">PRO+</span></h1><small>Creative photo workstation · v2</small></div><span>✦</span></header>
 <div class="wrap">
@@ -347,95 +372,67 @@ function applyDetail(){var sh=detail.sharpness/100,cl=detail.clarity/100,dh=deta
 function applyLut(c){let d=c.getImageData(0,0,cv.width,cv.height),a=d.data,n=lut.size-1;for(let i=0;i<a.length;i+=4){let r=Math.round(a[i]/255*n),g=Math.round(a[i+1]/255*n),b=Math.round(a[i+2]/255*n),idx=r+g*lut.size+b*lut.size*lut.size,v=lut.vals[idx];if(v){a[i]=v[0]*255;a[i+1]=v[1]*255;a[i+2]=v[2]*255}}c.putImageData(d,0,0)}
 function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
 
-// Compact, category-based mobile workstation.
-(function compactEditorUI(){
- const bars=[...document.querySelectorAll('.toolbar')];
- if(bars[0]){bars[0].setAttribute('aria-label','Foto dan aksi cepat');}
- if(bars[1])bars[1].style.display='none';
- const panels=[...document.querySelectorAll('.panel')];
- panels.forEach(panel=>{
-   if(panel.id==='filmPanel'||panel.id==='effectsPanel')return;
-   const heading=panel.querySelector(':scope > h2'); if(!heading)return;
-   const title=heading.textContent.trim(), children=[...panel.childNodes].filter(n=>n!==heading);
-   const summary=document.createElement('summary');summary.textContent=title;
-   const content=document.createElement('div');content.className='panelContent';
-   children.forEach(n=>content.appendChild(n));
-   panel.innerHTML='';panel.append(summary,content);panel.setAttribute('aria-label',title);panel.open=true;
- });
- const sheet=document.getElementById('toolSheet'),body=document.getElementById('toolSheetBody'),titleEl=document.getElementById('toolSheetTitle');
- const allPanels=[...document.querySelectorAll('.panel')];
- const groups={
-  light:['LIGHT & COLOR','RGB CURVES & LOCAL LIGHT','TONE CURVE & HSL COLOR MIXER'],
-  color:['ADVANCED COLOR GRADING','IMPORT 3D LUT (.CUBE)','PRESET MANAGER'],
-  film:['FILM SIMULATION & SOCIAL LOOKS'],
-  effects:['EFFECTS STUDIO'],
-  detail:['PRO DETAIL & RETOUCH','PERSPECTIVE & LENS GEOMETRY','CROP & GEOMETRY'],
-  layers:['LAYERS · OBJECTS','BRUSH & TEXT'],
-  more:['PRO TRANSFORM & BRUSH','BATCH EXPORT','EXPORT CONTROL','PROJECT WORKSPACE','WORKFLOW']
- };
- const labels={light:'Light',color:'Color',film:'Film Simulation',effects:'Effects Studio',detail:'Detail & Crop',layers:'Layers & Tools',more:'More Tools'};
- const byName=new Map(allPanels.map(p=>[p.getAttribute('aria-label')||p.querySelector('h2')?.textContent?.trim()||'',p]));
- function openTab(tab){
-   body.replaceChildren();titleEl.textContent=labels[tab]||'Tools';
-   (groups[tab]||[]).forEach(name=>{let p=byName.get(name);if(p){p.hidden=false;p.open=true;body.appendChild(p)}});
-   if(tab==='film'){const p=document.getElementById('filmPanel');p.hidden=false;body.appendChild(p)}
-   if(tab==='effects'){const p=document.getElementById('effectsPanel');p.hidden=false;body.appendChild(p)}
-   sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');
-   document.querySelectorAll('#editorDock button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
- }
- function closeSheet(){sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true');document.querySelectorAll('#editorDock button').forEach(b=>b.classList.remove('active'))}
- document.querySelectorAll('#editorDock button').forEach(b=>b.addEventListener('click',()=>openTab(b.dataset.tab)));
- document.getElementById('sheetClose').addEventListener('click',closeSheet);
- sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
- window.toggleFilmLooks=function(force){if(force===false){closeSheet();return}openTab('film')};
- window.openEffects=function(){openTab('effects')};
- window.closeEffects=closeSheet;
- // Keep the preview spacious and the top row limited to image import.
- if(bars[0]){[...bars[0].querySelectorAll('button')].forEach(b=>b.style.display='none');}
- const stage=document.getElementById('stage');
- if(stage)stage.addEventListener('click',()=>stage.classList.add('has-photo'));
+// Single-screen editor: no long page of controls and exactly one dock/sheet.
+(function singleScreenEditor(){
+  const wrap=document.querySelector('.wrap');
+  const bars=[...document.querySelectorAll('.toolbar')];
+  if(bars[0]){
+    bars[0].querySelectorAll('button').forEach(b=>b.hidden=true);
+    bars[0].querySelectorAll('label.btn').forEach((b,i)=>{if(i>0)b.hidden=true});
+  }
+  if(bars[1]) bars[1].hidden=true;
+  const panels=[...wrap.querySelectorAll(':scope > .panel')];
+  const heading=p=>p.querySelector(':scope > h2')?.textContent.trim()||'';
+  panels.forEach(p=>{
+    const h=p.querySelector(':scope > h2');
+    if(h){
+      const content=document.createElement('div');content.className='panelContent';
+      [...p.childNodes].forEach(n=>{if(n!==h)content.appendChild(n)});
+      p.replaceChildren(content);
+    }
+    p.hidden=true;
+  });
+  const sheet=document.getElementById('toolSheet');
+  const body=document.getElementById('toolSheetBody');
+  const title=document.getElementById('toolSheetTitle');
+  const dock=document.getElementById('editorDock');
+  const groups={
+    edit:['LIGHT & COLOR','RGB CURVES & LOCAL LIGHT','TONE CURVE & HSL COLOR MIXER'],
+    color:['ADVANCED COLOR GRADING','IMPORT 3D LUT (.CUBE)','PRESET MANAGER'],
+    film:['FILM SIMULATION & SOCIAL LOOKS'],
+    effects:['EFFECTS STUDIO'],
+    detail:['PRO DETAIL & RETOUCH','PERSPECTIVE & LENS GEOMETRY','CROP & GEOMETRY'],
+    layers:['LAYERS · OBJECTS','BRUSH & TEXT','PRO TRANSFORM & BRUSH'],
+    export:['BATCH EXPORT','EXPORT CONTROL','PROJECT WORKSPACE'],
+    more:['WORKFLOW']
+  };
+  const labels={edit:'Edit & Light',color:'Color',film:'Film Simulation',effects:'Effects Studio',detail:'Detail & Crop',layers:'Layers & Brush',export:'Export',more:'More Tools'};
+  function openTab(tab,btn){
+    body.replaceChildren();
+    title.textContent=labels[tab];
+    const names=groups[tab]||[];
+    const selected=panels.filter(p=>names.includes(heading(p)));
+    selected.forEach(p=>{p.hidden=false;body.appendChild(p)});
+    if(tab==='film'||tab==='effects'){
+      const p=document.getElementById(tab==='film'?'filmPanel':'effectsPanel');
+      if(p){p.hidden=false;body.appendChild(p)}
+    }
+    if(tab==='edit' && !selected.length) body.textContent='Kontrol edit belum tersedia.';
+    sheet.classList.add('open');
+    sheet.setAttribute('aria-hidden','false');
+    dock.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn));
+  }
+  function close(){
+    sheet.classList.remove('open');
+    sheet.setAttribute('aria-hidden','true');
+    dock.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+  }
+  dock.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>openTab(b.dataset.tab,b)));
+  document.getElementById('sheetClose').addEventListener('click',close);
+  sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  window.toggleFilmLooks=function(force){if(force===false){close();return}const b=dock.querySelector('[data-tab="film"]');openTab('film',b)};
+  window.openEffects=function(){const b=dock.querySelector('[data-tab="effects"]');openTab('effects',b)};
+  window.closeEffects=close;
 })();
-
-/* Category dock + contextual bottom sheet: controls stay hidden until requested. */
-(function installToolDock(){
- const allPanels=Array.from(document.querySelectorAll('.wrap > .panel'));
- const film=document.getElementById('filmPanel'), effects=document.getElementById('effectsPanel');
- const categories=[
-  {id:'light',label:'Light',icon:'☼',match:/LIGHT & COLOR|TONE CURVE|RGB CURVES/},
-  {id:'color',label:'Color',icon:'◉',match:/ADVANCED COLOR|PRO DETAIL|PERSPECTIVE|CROP & GEOMETRY/},
-  {id:'film',label:'Film',icon:'▧',special:film},
-  {id:'effects',label:'Effects',icon:'✧',special:effects},
-  {id:'layers',label:'Layers',icon:'▱',match:/LAYERS|BRUSH & TEXT|PRO TRANSFORM/},
-  {id:'export',label:'Export',icon:'⇧',match:/BATCH EXPORT|EXPORT CONTROL|PROJECT WORKSPACE|PRESET MANAGER|WORKFLOW|IMPORT 3D LUT/},
-  {id:'tools',label:'Tools',icon:'☷',match:/.*/ ,fallback:true}
- ];
- const sheet=document.createElement('div');sheet.id='toolSheet';
- sheet.innerHTML='<div id="toolSheetCard"><div id="toolSheetHead"><span id="toolSheetTitle">Tools</span><button id="sheetClose" type="button">Tutup ✕</button></div><div id="toolSheetBody"></div></div>';
- document.body.appendChild(sheet);
- const body=sheet.querySelector('#toolSheetBody'),title=sheet.querySelector('#toolSheetTitle');
- const dock=document.createElement('nav');dock.id='editorDock';dock.setAttribute('aria-label','Menu editor');
- const used=new Set();
- function openCat(cat,btn){
-   body.innerHTML='';
-   title.textContent=cat.label;
-   if(cat.special){cat.special.hidden=false;body.appendChild(cat.special);used.add(cat.special)}
-   let matches=allPanels.filter(p=>{const h=p.getAttribute('aria-label')||p.querySelector('summary')?.textContent||'';return cat.match&&cat.match.test(h)&&!used.has(p)});
-   if(cat.fallback)matches=allPanels.filter(p=>!used.has(p));
-   matches.forEach(p=>{p.hidden=false;body.appendChild(p);used.add(p)});
-   if(!matches.length&&!cat.special)body.innerHTML='<p class="hint">Kontrol untuk kategori ini belum tersedia.</p>';
-   dock.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn));
-   sheet.classList.add('open');
- }
- categories.forEach(cat=>{
-   const b=document.createElement('button');b.type='button';b.innerHTML='<span class="dockIcon">'+cat.icon+'</span><span>'+cat.label+'</span>';
-   b.addEventListener('click',()=>openCat(cat,b));dock.appendChild(b);
- });
- document.body.appendChild(dock);
- function close(){sheet.classList.remove('open');dock.querySelectorAll('button').forEach(b=>b.classList.remove('active'))}
- sheet.querySelector('#sheetClose').addEventListener('click',close);
- sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
- document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
- // Open no panel by default; the canvas remains the main workspace.
-})();
-
 </script></body></html>
