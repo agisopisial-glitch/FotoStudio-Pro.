@@ -517,6 +517,7 @@ function saveAdvancedData(data,type){if(!data.startsWith(type)){alert('Format '+
 const ranges=[['exposure','Exposure',-100,100],['contrast','Contrast',40,180],['saturation','Saturation',0,200],['temperature','Temperature',-100,100],['highlights','Highlights',-100,100],['shadows','Shadows',-100,100],['vignette','Vignette',0,100],['grain','Grain',0,50],['blur','Soft focus',0,10]];
 ranges.forEach(([k,n,min,max])=>{let l=document.createElement('label');l.innerHTML='<span>'+n+'</span><span id="val-'+k+'">'+adj[k]+'</span>';let r=document.createElement('input');r.type='range';r.min=min;r.max=max;r.value=adj[k];r.oninput=()=>{adj[k]=+r.value;$('val-'+k).textContent=r.value;render()};$('controls').append(l,r)});
 Object.keys(looks).forEach(n=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>{preset=n;document.querySelectorAll('#presets button').forEach(x=>x.classList.toggle('active',x===b));render()};if(n===preset)b.classList.add('active');$('presets').append(b)});
+// Stage 3A: full editor-state snapshots for reliable Undo/Redo and control restoration.
 function captureState(){
  return {base,canvasWidth:cv.width,canvasHeight:cv.height,layers:layers.map(o=>({...o,points:o.points?o.points.map(p=>({...p})):o.points})),selected,
   adj:{...adj},preset,rotation,flipped,detail:{...detail},tone:{...tone},hslMix:{...hslMix},hslHue:{...hslHue},hslLum:{...hslLum},
