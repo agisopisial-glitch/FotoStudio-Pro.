@@ -281,7 +281,93 @@ body.editor-panel-open .wrap{padding-bottom:10px!important}
 .foto-select-toast{position:fixed;left:50%;bottom:calc(94px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:140;padding:9px 14px;border-radius:20px;background:#202a38;color:white;font:600 12px system-ui;box-shadow:0 5px 18px #0003;pointer-events:none;animation:fotoToastIn .18s ease-out}
 @keyframes fotoToastIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 
-</style><style id="previewNotice">#previewNoticeBar{position:relative;z-index:200;background:#dce9f8;color:#17324f;text-align:center;padding:7px 10px;font:600 12px system-ui;border-bottom:1px solid #b8cde4}html[data-theme="dark"] #previewNoticeBar{background:#22364c;color:#e8f2ff}</style></head><body><div id="previewNoticeBar">MODE PREVIEW · Coba fitur di sini — perubahan tidak membuat APK otomatis.</div>
+</style><style id="previewNotice">#previewNoticeBar{position:relative;z-index:200;background:#dce9f8;color:#17324f;text-align:center;padding:7px 10px;font:600 12px system-ui;border-bottom:1px solid #b8cde4}html[data-theme="dark"] #previewNoticeBar{background:#22364c;color:#e8f2ff}</style><style id="film-effects-preview-fix">
+/* Definitive mobile layout: reserve real space for the canvas and use swipe rails. */
+@media(max-width:759px){
+  body.editor-panel-open .stage{
+    height:clamp(155px,35vh,330px)!important;
+    min-height:155px!important;
+    margin:4px 0 8px!important;
+  }
+  body.editor-panel-open .stage canvas{
+    max-height:33vh!important;
+    max-width:100%!important;
+    object-fit:contain!important;
+  }
+  body.editor-panel-open .wrap{padding-bottom:8px!important}
+  #toolSheet{
+    inset:auto 0 calc(76px + env(safe-area-inset-bottom)) 0!important;
+    height:auto!important;
+    max-height:27vh!important;
+    min-height:0!important;
+    align-items:flex-end!important;
+    background:transparent!important;
+    pointer-events:none!important;
+  }
+  #toolSheetCard{
+    width:100%!important;
+    max-height:27vh!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    padding:7px 10px calc(8px + env(safe-area-inset-bottom))!important;
+    border-radius:15px 15px 0 0!important;
+    pointer-events:auto!important;
+  }
+  #toolSheetHead{padding:2px 0 6px!important;margin:0 0 4px!important}
+  #toolSheetBody #filmPanel,#toolSheetBody #effectsPanel{
+    display:block!important;max-width:100%!important;
+    padding:3px 0!important;margin:0!important;
+    border:0!important;background:transparent!important;
+    overflow:visible!important;
+  }
+  #toolSheetBody #filmPanel .grid,
+  #toolSheetBody #effectsPanel .grid{
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    width:100%!important;max-width:100%!important;
+    gap:9px!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+    -webkit-overflow-scrolling:touch!important;
+    overscroll-behavior-x:contain!important;
+    scroll-snap-type:x mandatory!important;
+    touch-action:pan-x!important;
+    padding:7px 3px 11px!important;
+    scrollbar-width:thin!important;
+  }
+  #toolSheetBody #filmPanel .grid button,
+  #toolSheetBody #effectsPanel .grid button{
+    display:inline-flex!important;
+    flex:0 0 116px!important;
+    width:116px!important;min-width:116px!important;max-width:116px!important;
+    min-height:44px!important;
+    align-items:center!important;justify-content:center!important;
+    white-space:normal!important;text-align:center!important;
+    scroll-snap-align:start!important;
+  }
+  #toolSheetBody #filmPanel .grid button.active,
+  #toolSheetBody #effectsPanel .grid button.active{
+    outline:2px solid var(--gold)!important;
+    background:var(--gold)!important;color:#fff!important;
+  }
+  #toolSheetBody #effectsPanel label{margin:3px 0 0!important;font-size:10px!important}
+  #toolSheetBody #effectsPanel input[type=range]{min-height:18px!important;height:22px!important}
+  #toolSheetBody #filmPanel>p,#toolSheetBody #effectsPanel>p{margin:3px 0 5px!important;font-size:10px!important}
+}
+@media(min-width:760px){
+  #toolSheetBody #filmPanel .grid,#toolSheetBody #effectsPanel .grid{
+    display:flex!important;flex-flow:row nowrap!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+    gap:10px!important;padding:8px 3px 12px!important;
+    scroll-snap-type:x mandatory!important;
+  }
+  #toolSheetBody #filmPanel .grid button,#toolSheetBody #effectsPanel .grid button{
+    flex:0 0 132px!important;min-width:132px!important;
+    white-space:normal!important;scroll-snap-align:start!important;
+  }
+}
+</style></head><body><div id="previewNoticeBar">MODE PREVIEW · Coba fitur di sini — perubahan tidak membuat APK otomatis.</div>
 <header><div><h1>FotoStudio <span style="color:var(--gold)">PRO+</span></h1><small>Creative photo workstation · v2</small></div><button id="topMenuButton" type="button" aria-label="Pengaturan">⋮</button></header>
 <div class="wrap">
 <div class="stage" id="stage"><div class="empty" id="empty">Pilih foto untuk mulai berkarya</div><canvas id="canvas" hidden></canvas></div>
@@ -639,7 +725,7 @@ function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
   window.fotostudioAfterImport=()=>{if(prefs.compareOriginal){compareMode=true;ctx.save();ctx.clearRect(0,0,cv.width,cv.height);ctx.filter='none';ctx.drawImage(base,0,0,cv.width,cv.height);ctx.restore();$('stage').setAttribute('data-compare','before')}
    if(prefs.afterImport==='light'||prefs.afterImport==='film'){const b=document.querySelector('#editorDock [data-tab="'+(prefs.afterImport==='light'?'light':'film')+'"]');if(b)b.click()}
   };
-  const toolBody=document.getElementById('toolSheetBody');toolBody.addEventListener('click',e=>{if(!prefs.keepPanel&&e.target.closest('.grid button'))document.getElementById('sheetClose').click()});
+  const toolBody=document.getElementById('toolSheetBody');toolBody.addEventListener('click',e=>{if(e.target.closest('#presets button,#effectChoices button')){e.stopPropagation();/* Keep the selected rail open; never dismiss effects on selection. */}});
  window.applyExportPreferences=()=>{read();$p('exportFormat').value=prefs.exportFormat;$p('exportQuality').value=prefs.exportQuality;$p('exportQualityValue').textContent=prefs.exportQuality+'%';$p('exportWidth').value=prefs.exportWidth;};
  document.querySelectorAll('[data-settings-page]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-settings-page]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-settings-content]').forEach(x=>x.classList.toggle('active',x.dataset.settingsContent===b.dataset.settingsPage))}));
  $p('prefExportQuality').addEventListener('input',e=>$p('prefExportQualityValue').textContent=e.target.value+'%');
