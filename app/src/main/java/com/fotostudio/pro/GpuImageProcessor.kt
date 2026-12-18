@@ -81,6 +81,8 @@ internal object GpuImageProcessor {
 
     fun tryProcess(input: Bitmap, params: JSONObject): Bitmap? {
         if (input.width < 2 || input.height < 2 || input.isRecycled) return null
+        // Keep GL readback buffers bounded; large originals use the tiled CPU path.
+        if (input.width.toLong() * input.height.toLong() > 4_000_000L) return null
         var display: EGLDisplay = EGL14.EGL_NO_DISPLAY
         var context: EGLContext = EGL14.EGL_NO_CONTEXT
         var surface: EGLSurface = EGL14.EGL_NO_SURFACE
