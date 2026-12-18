@@ -721,11 +721,17 @@ function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
  if(bars[1])bars[1].hidden=true;
  const panels=[...wrap.querySelectorAll(':scope > .panel')];
  panels.forEach(p=>{const h=p.querySelector(':scope > h2');if(h){const c=document.createElement('div');c.className='panelContent';[...p.childNodes].forEach(n=>{if(n!==h)c.appendChild(n)});p.replaceChildren(c);p.dataset.panelTitle=h.textContent.replace(/\s+/g,' ').trim().toUpperCase()}p.hidden=true});
+ // Keep every tool panel in a persistent parking container. Moving between tabs must
+ // never discard the previous panel when toolSheetBody is cleared.
+ const panelHome=document.createElement('div');panelHome.id='toolPanelHome';panelHome.hidden=true;wrap.appendChild(panelHome);
+ panels.forEach(p=>panelHome.appendChild(p));
  const sheet=document.getElementById('toolSheet'),body=document.getElementById('toolSheetBody'),title=document.getElementById('toolSheetTitle'),dock=document.getElementById('editorDock');
  const groups={light:['LIGHT & COLOR','RGB CURVES & LOCAL LIGHT','TONE CURVE & HSL COLOR MIXER'],color:['ADVANCED COLOR GRADING','IMPORT 3D LUT (.CUBE)','PRESET MANAGER'],film:['FILM SIMULATION & SOCIAL LOOKS'],effects:['EFFECTS STUDIO'],detail:['PRO DETAIL & RETOUCH','PERSPECTIVE & LENS GEOMETRY','CROP & GEOMETRY'],layers:['LAYERS · OBJECTS','BRUSH & TEXT','PRO TRANSFORM & BRUSH'],more:['WORKFLOW','BATCH EXPORT','EXPORT CONTROL','PROJECT WORKSPACE']};
  const labels={light:'Light & Color',color:'Color Tools',film:'Film Simulation',effects:'Effects Studio',detail:'Detail & Crop',layers:'Layers & Brush',more:'More Tools'};
  function close(){sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true');document.body.classList.remove('editor-panel-open');dock.querySelectorAll('button').forEach(x=>x.classList.remove('active'))}
  function openTab(tab,btn){
+  // Return the previously displayed panel to its home before clearing the sheet.
+  body.querySelectorAll(':scope > .panel').forEach(p=>panelHome.appendChild(p));
   body.replaceChildren();
   title.textContent=labels[tab]||'Tools';
   const special=(tab==='film'||tab==='effects');
