@@ -12,7 +12,7 @@ import org.json.JSONObject
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-/** OpenGL ES 2.0 export pass. Any unsupported device/driver falls back to tiled CPU processing. */
+/** Stage 2 GPU path: OpenGL ES 2.0 export pass. Any unsupported device/driver falls back to tiled CPU processing. */
 internal object GpuImageProcessor {
     private const val VERTEX_SHADER = """
         attribute vec4 position;
