@@ -37,6 +37,41 @@ input[type=text],select{background:#10141b;color:white;border:1px solid var(--li
 button:disabled{opacity:.4}
 [hidden]{display:none!important}
 @media(min-width:700px){.stage{height:42vh;max-height:430px;top:62px}.stage canvas{max-height:40vh}.wrap{padding:12px 18px 40px}}
+
+/* FotoStudio Pro+ responsive mobile workstation */
+body{padding-bottom:86px}
+.wrap{padding-bottom:18px}
+.stage{height:clamp(220px,43vh,440px);max-height:none;top:55px}
+.stage canvas{max-height:41vh}
+.toolbar{gap:7px}
+.toolbar button,.toolbar .btn{min-height:40px}
+#editorDock{position:fixed;left:0;right:0;bottom:0;z-index:80;background:rgba(20,23,30,.97);backdrop-filter:blur(18px);border-top:1px solid #39414e;padding:7px max(9px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+#editorDock button{background:transparent;border:0;border-radius:10px;padding:7px 2px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;color:#c5ccd7;font-size:10px}
+#editorDock button .dockIcon{font-size:18px;line-height:20px}
+#editorDock button.active{background:#3a3022;color:var(--gold)}
+#toolSheet{position:fixed;inset:0;z-index:75;background:#0009;display:none;align-items:flex-end}
+#toolSheet.open{display:flex}
+#toolSheetCard{width:100%;max-height:min(72vh,720px);overflow:auto;background:#171b23;border:1px solid #39414e;border-radius:18px 18px 0 0;padding:10px 12px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px #0009}
+#toolSheetHead{position:sticky;top:-10px;z-index:4;background:#171b23;display:flex;justify-content:space-between;align-items:center;padding:7px 0 11px;border-bottom:1px solid var(--line);margin-bottom:8px}
+#toolSheetTitle{font-weight:800;color:var(--gold);font-size:14px}
+#toolSheetBody>.panel,#toolSheetBody>#filmPanel,#toolSheetBody>#effectsPanel{margin:8px 0}
+#toolSheetBody .panel{display:block!important}
+#toolSheetBody .panel[hidden],#toolSheetBody [hidden]{display:none!important}
+#toolSheetBody .panel>summary{padding:12px 8px}
+#toolSheetBody .panelContent{padding:10px 5px 14px}
+#toolSheetBody .panelContent>h2{display:none}
+#toolSheetBody .panel:not([open]) .panelContent{display:none}
+#toolSheetBody .panel[open] .panelContent{display:block}
+#toolSheetBody .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#toolSheetBody input[type=range]{min-height:28px}
+#toolSheetBody .row{row-gap:9px}
+#toolSheetBody #filmPanel,#toolSheetBody #effectsPanel{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+#toolSheetBody #filmPanel h2,#toolSheetBody #effectsPanel h2{display:block;font-size:12px;color:var(--gold)}
+#sheetClose{border:0;background:#303744;border-radius:9px;padding:8px 12px}
+@media(min-width:760px){
+ #editorDock{left:50%;right:auto;transform:translateX(-50%);width:min(700px,94vw);border:1px solid #39414e;border-radius:16px 16px 0 0}
+ #toolSheetCard{width:min(760px,100%);margin:0 auto}
+}
 </style></head><body>
 <header><div><h1>FotoStudio <span style="color:var(--gold)">PRO+</span></h1><small>Creative photo workstation · v2</small></div><span>✦</span></header>
 <div class="wrap">
@@ -309,4 +344,47 @@ function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
   const stage=document.getElementById('stage');
   if(stage){stage.addEventListener('click',()=>{if(!document.getElementById('canvas').hidden)stage.classList.add('has-photo')})}
 })();
+
+/* Category dock + contextual bottom sheet: controls stay hidden until requested. */
+(function installToolDock(){
+ const allPanels=Array.from(document.querySelectorAll('.wrap > .panel'));
+ const film=document.getElementById('filmPanel'), effects=document.getElementById('effectsPanel');
+ const categories=[
+  {id:'light',label:'Light',icon:'☼',match:/LIGHT & COLOR|TONE CURVE|RGB CURVES/},
+  {id:'color',label:'Color',icon:'◉',match:/ADVANCED COLOR|PRO DETAIL|PERSPECTIVE|CROP & GEOMETRY/},
+  {id:'film',label:'Film',icon:'▧',special:film},
+  {id:'effects',label:'Effects',icon:'✧',special:effects},
+  {id:'layers',label:'Layers',icon:'▱',match:/LAYERS|BRUSH & TEXT|PRO TRANSFORM/},
+  {id:'export',label:'Export',icon:'⇧',match:/BATCH EXPORT|EXPORT CONTROL|PROJECT WORKSPACE|PRESET MANAGER|WORKFLOW|IMPORT 3D LUT/},
+  {id:'tools',label:'Tools',icon:'☷',match:/.*/ ,fallback:true}
+ ];
+ const sheet=document.createElement('div');sheet.id='toolSheet';
+ sheet.innerHTML='<div id="toolSheetCard"><div id="toolSheetHead"><span id="toolSheetTitle">Tools</span><button id="sheetClose" type="button">Tutup ✕</button></div><div id="toolSheetBody"></div></div>';
+ document.body.appendChild(sheet);
+ const body=sheet.querySelector('#toolSheetBody'),title=sheet.querySelector('#toolSheetTitle');
+ const dock=document.createElement('nav');dock.id='editorDock';dock.setAttribute('aria-label','Menu editor');
+ const used=new Set();
+ function openCat(cat,btn){
+   body.innerHTML='';
+   title.textContent=cat.label;
+   if(cat.special){cat.special.hidden=false;body.appendChild(cat.special);used.add(cat.special)}
+   let matches=allPanels.filter(p=>{const h=p.getAttribute('aria-label')||p.querySelector('summary')?.textContent||'';return cat.match&&cat.match.test(h)&&!used.has(p)});
+   if(cat.fallback)matches=allPanels.filter(p=>!used.has(p));
+   matches.forEach(p=>{p.hidden=false;body.appendChild(p);used.add(p)});
+   if(!matches.length&&!cat.special)body.innerHTML='<p class="hint">Kontrol untuk kategori ini belum tersedia.</p>';
+   dock.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn));
+   sheet.classList.add('open');
+ }
+ categories.forEach(cat=>{
+   const b=document.createElement('button');b.type='button';b.innerHTML='<span class="dockIcon">'+cat.icon+'</span><span>'+cat.label+'</span>';
+   b.addEventListener('click',()=>openCat(cat,b));dock.appendChild(b);
+ });
+ document.body.appendChild(dock);
+ function close(){sheet.classList.remove('open');dock.querySelectorAll('button').forEach(b=>b.classList.remove('active'))}
+ sheet.querySelector('#sheetClose').addEventListener('click',close);
+ sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ // Open no panel by default; the canvas remains the main workspace.
+})();
+
 </script></body></html>
