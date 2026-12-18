@@ -19,6 +19,11 @@ object NativeImageEngine {
     private val workers = Executors.newFixedThreadPool(workerCount)
 
     fun process(input: Bitmap, p: JSONObject): Bitmap {
+        GpuImageProcessor.tryProcess(input, p)?.let { return it }
+        return processCpu(input, p)
+    }
+
+    private fun processCpu(input: Bitmap, p: JSONObject): Bitmap {
         val w = input.width
         val h = input.height
         require(w > 0 && h > 0) { "Foto kosong atau tidak valid" }
