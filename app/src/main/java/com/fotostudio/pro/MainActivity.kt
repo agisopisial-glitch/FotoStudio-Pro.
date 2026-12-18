@@ -63,12 +63,13 @@ class MainActivity : Activity() {
             try {
                 val bytes=Base64.decode(dataUrl.substringAfter(","),Base64.DEFAULT)
                 source=BitmapFactory.decodeByteArray(bytes,0,bytes.size) ?: return false
-                processed=NativeImageEngine.process(source,JSONObject(paramsJson))
+                val outputBitmap=NativeImageEngine.process(source,JSONObject(paramsJson))
+                processed=outputBitmap
                 val mime=when { fileName.endsWith(".png",true)->"image/png";fileName.endsWith(".webp",true)->"image/webp";else->"image/jpeg" }
                 val format=when(mime){"image/png"->Bitmap.CompressFormat.PNG;"image/webp"->if(Build.VERSION.SDK_INT>=30)Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP;else->Bitmap.CompressFormat.JPEG}
                 val values=ContentValues().apply { put(MediaStore.Images.Media.DISPLAY_NAME,fileName);put(MediaStore.Images.Media.MIME_TYPE,mime);put(MediaStore.Images.Media.RELATIVE_PATH,"Pictures/FotoStudio") }
                 val uri=contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,values) ?: return false
-                val ok=contentResolver.openOutputStream(uri)?.use { processed.compress(format,if(mime=="image/jpeg")95 else 100,it) } ?: false
+                val ok=contentResolver.openOutputStream(uri)?.use { outputBitmap.compress(format,if(mime=="image/jpeg")95 else 100,it) } ?: false
                 if(ok)runOnUiThread{Toast.makeText(this@MainActivity,"Foto diproses mesin native dan tersimpan",Toast.LENGTH_LONG).show()}
                 return ok
             } catch(e:Exception) {
