@@ -139,7 +139,7 @@ body{padding-bottom:86px;overflow-x:hidden}
 
 <div id="toolSheet" aria-hidden="true"><div id="toolSheetCard"><div id="toolSheetHead"><span id="toolSheetTitle">Light</span><button id="sheetClose" type="button">Tutup ✕</button></div><div id="toolSheetBody"></div><div id="quickActions" class="row" style="padding:12px 0;border-top:1px solid var(--line)"><button onclick="undo()">↶ Undo</button><button onclick="redo()">↷ Redo</button><button onclick="toggleCompare()">Before / After</button><button onclick="resetAdjust()">Reset warna</button><button onclick="resetAllEdits()">Reset semua</button><button class="primary" onclick="save('image/jpeg')">Ekspor JPG</button><button onclick="save('image/png')">PNG</button></div></div></div>
 <nav id="editorDock" aria-label="Menu editor">
-<button data-tab="light"><span class="dockIcon">☼</span>Light</button><button data-tab="color"><span class="dockIcon">◉</span>Color</button><button data-tab="film"><span class="dockIcon">▧</span>Film</button><button data-tab="effects"><span class="dockIcon">✧</span>Effects</button><button data-tab="detail"><span class="dockIcon">⌁</span>Detail</button><button data-tab="layers"><span class="dockIcon">▱</span>Layers</button><button data-tab="more"><span class="dockIcon">•••</span>More</button>
+<button data-tab="photo"><span class="dockIcon">＋</span>Foto</button><button data-tab="light"><span class="dockIcon">☼</span>Light</button><button data-tab="color"><span class="dockIcon">◉</span>Color</button><button data-tab="film"><span class="dockIcon">▧</span>Film</button><button data-tab="effects"><span class="dockIcon">✧</span>Effects</button><button data-tab="detail"><span class="dockIcon">⌁</span>Detail</button><button data-tab="layers"><span class="dockIcon">▱</span>Layers</button><button data-tab="more"><span class="dockIcon">•••</span>More</button>
 </nav>
 
 <script>
@@ -235,8 +235,19 @@ function snapshot(){history.push(JSON.stringify({layers:layers.map(x=>({...x})),
 function undo(){if(!history.length)return;future.push(JSON.stringify({layers:layers.map(x=>({...x})),adj:{...adj},preset,rotation,flipped,detail:{...detail}}));let s=JSON.parse(history.pop());layers=s.layers;Object.assign(adj,s.adj);if(s.detail)Object.assign(detail,s.detail);preset=s.preset;rotation=s.rotation;flipped=s.flipped;sync();render()}
 function redo(){if(!future.length)return;history.push(JSON.stringify({layers:layers.map(x=>({...x})),adj:{...adj},preset,rotation,flipped,detail:{...detail}}));let s=JSON.parse(future.pop());layers=s.layers;Object.assign(adj,s.adj);if(s.detail)Object.assign(detail,s.detail);preset=s.preset;rotation=s.rotation;flipped=s.flipped;sync();render()}
 function sync(){ranges.forEach(([k])=>{let r=$('controls').querySelectorAll('input')[ranges.findIndex(x=>x[0]===k)];r.value=adj[k];$('val-'+k).textContent=adj[k]});document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('active',b.textContent===preset));renderLayers()}
-function loadImage(file,asLayer=false){if(!file)return;let url=URL.createObjectURL(file),im=new Image();im.onload=()=>{if(!asLayer){base=im;cv.width=im.width;cv.height=im.height;$('empty').hidden=true;cv.hidden=false;layers=[];rotation=0;flipped=false;snapshot()}else{snapshot();layers.push({type:'image',img:im,x:cv.width*.15,y:cv.height*.15,w:cv.width*.7,h:cv.height*.7,opacity:1});selected=layers.length-1;renderLayers()}render()};im.src=url}
-$('photoFile').onchange=e=>loadImage(e.target.files[0]);$('overlayFile').onchange=e=>loadImage(e.target.files[0],true);
+function loadImage(file,asLayer=false){
+ if(!file)return;
+ if(!file.type||!file.type.startsWith('image/')){alert('File yang dipilih bukan gambar.');return}
+ const url=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{try{
+  if(!asLayer){base=im;cv.width=im.naturalWidth||im.width;cv.height=im.naturalHeight||im.height;$('empty').hidden=true;cv.hidden=false;layers=[];selected=-1;rotation=0;flipped=false;snapshot()}
+  else{if(!base){alert('Pilih foto utama dulu sebelum menambah layer.');return}snapshot();layers.push({type:'image',img:im,x:cv.width*.15,y:cv.height*.15,w:cv.width*.7,h:cv.height*.7,opacity:1});selected=layers.length-1;renderLayers()}
+  render()
+ }catch(err){console.error(err);alert('Foto gagal dimuat: '+err.message)}finally{URL.revokeObjectURL(url)}};
+ im.onerror=()=>{URL.revokeObjectURL(url);alert('Foto tidak bisa dibaca. Coba pilih JPG atau PNG lain.')};im.src=url
+}
+$('photoFile').addEventListener('change',e=>{loadImage(e.target.files&&e.target.files[0]);e.target.value=''});
+$('overlayFile').addEventListener('change',e=>{loadImage(e.target.files&&e.target.files[0],true);e.target.value=''});
 const effectOptions=[
 ['none','OFF','Matikan efek tambahan.'],
 ['panning','PANNING','Simulasi motion blur arah tertentu. Untuk subjek yang tetap tajam dibutuhkan masking.'],
@@ -372,67 +383,20 @@ function applyDetail(){var sh=detail.sharpness/100,cl=detail.clarity/100,dh=deta
 function applyLut(c){let d=c.getImageData(0,0,cv.width,cv.height),a=d.data,n=lut.size-1;for(let i=0;i<a.length;i+=4){let r=Math.round(a[i]/255*n),g=Math.round(a[i+1]/255*n),b=Math.round(a[i+2]/255*n),idx=r+g*lut.size+b*lut.size*lut.size,v=lut.vals[idx];if(v){a[i]=v[0]*255;a[i+1]=v[1]*255;a[i+2]=v[2]*255}}c.putImageData(d,0,0)}
 function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
 
-// Single-screen editor: no long page of controls and exactly one dock/sheet.
-(function singleScreenEditor(){
-  const wrap=document.querySelector('.wrap');
-  const bars=[...document.querySelectorAll('.toolbar')];
-  if(bars[0]){
-    bars[0].querySelectorAll('button').forEach(b=>b.hidden=true);
-    bars[0].querySelectorAll('label.btn').forEach((b,i)=>{if(i>0)b.hidden=true});
-  }
-  if(bars[1]) bars[1].hidden=true;
-  const panels=[...wrap.querySelectorAll(':scope > .panel')];
-  const heading=p=>p.querySelector(':scope > h2')?.textContent.trim()||'';
-  panels.forEach(p=>{
-    const h=p.querySelector(':scope > h2');
-    if(h){
-      const content=document.createElement('div');content.className='panelContent';
-      [...p.childNodes].forEach(n=>{if(n!==h)content.appendChild(n)});
-      p.replaceChildren(content);
-    }
-    p.hidden=true;
-  });
-  const sheet=document.getElementById('toolSheet');
-  const body=document.getElementById('toolSheetBody');
-  const title=document.getElementById('toolSheetTitle');
-  const dock=document.getElementById('editorDock');
-  const groups={
-    edit:['LIGHT & COLOR','RGB CURVES & LOCAL LIGHT','TONE CURVE & HSL COLOR MIXER'],
-    color:['ADVANCED COLOR GRADING','IMPORT 3D LUT (.CUBE)','PRESET MANAGER'],
-    film:['FILM SIMULATION & SOCIAL LOOKS'],
-    effects:['EFFECTS STUDIO'],
-    detail:['PRO DETAIL & RETOUCH','PERSPECTIVE & LENS GEOMETRY','CROP & GEOMETRY'],
-    layers:['LAYERS · OBJECTS','BRUSH & TEXT','PRO TRANSFORM & BRUSH'],
-    export:['BATCH EXPORT','EXPORT CONTROL','PROJECT WORKSPACE'],
-    more:['WORKFLOW']
-  };
-  const labels={edit:'Edit & Light',color:'Color',film:'Film Simulation',effects:'Effects Studio',detail:'Detail & Crop',layers:'Layers & Brush',export:'Export',more:'More Tools'};
-  function openTab(tab,btn){
-    body.replaceChildren();
-    title.textContent=labels[tab];
-    const names=groups[tab]||[];
-    const selected=panels.filter(p=>names.includes(heading(p)));
-    selected.forEach(p=>{p.hidden=false;body.appendChild(p)});
-    if(tab==='film'||tab==='effects'){
-      const p=document.getElementById(tab==='film'?'filmPanel':'effectsPanel');
-      if(p){p.hidden=false;body.appendChild(p)}
-    }
-    if(tab==='edit' && !selected.length) body.textContent='Kontrol edit belum tersedia.';
-    sheet.classList.add('open');
-    sheet.setAttribute('aria-hidden','false');
-    dock.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn));
-  }
-  function close(){
-    sheet.classList.remove('open');
-    sheet.setAttribute('aria-hidden','true');
-    dock.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
-  }
-  dock.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>openTab(b.dataset.tab,b)));
-  document.getElementById('sheetClose').addEventListener('click',close);
-  sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-  window.toggleFilmLooks=function(force){if(force===false){close();return}const b=dock.querySelector('[data-tab="film"]');openTab('film',b)};
-  window.openEffects=function(){const b=dock.querySelector('[data-tab="effects"]');openTab('effects',b)};
-  window.closeEffects=close;
+// Reliable single-screen dock.
+(function(){
+ const wrap=document.querySelector('.wrap'),bars=[...document.querySelectorAll('.toolbar')];
+ if(bars[0]){bars[0].querySelectorAll('button').forEach(x=>x.hidden=true);bars[0].querySelectorAll('label.btn').forEach((x,i)=>{if(i>0)x.hidden=true})}
+ if(bars[1])bars[1].hidden=true;
+ const panels=[...wrap.querySelectorAll(':scope > .panel')];
+ panels.forEach(p=>{const h=p.querySelector(':scope > h2');if(h){const c=document.createElement('div');c.className='panelContent';[...p.childNodes].forEach(n=>{if(n!==h)c.appendChild(n)});p.replaceChildren(c);p.dataset.panelTitle=h.textContent.trim()}p.hidden=true});
+ const sheet=document.getElementById('toolSheet'),body=document.getElementById('toolSheetBody'),title=document.getElementById('toolSheetTitle'),dock=document.getElementById('editorDock');
+ const groups={light:['LIGHT & COLOR','RGB CURVES & LOCAL LIGHT','TONE CURVE & HSL COLOR MIXER'],color:['ADVANCED COLOR GRADING','IMPORT 3D LUT (.CUBE)','PRESET MANAGER'],film:['FILM SIMULATION & SOCIAL LOOKS'],effects:['EFFECTS STUDIO'],detail:['PRO DETAIL & RETOUCH','PERSPECTIVE & LENS GEOMETRY','CROP & GEOMETRY'],layers:['LAYERS · OBJECTS','BRUSH & TEXT','PRO TRANSFORM & BRUSH'],more:['WORKFLOW','BATCH EXPORT','EXPORT CONTROL','PROJECT WORKSPACE']};
+ const labels={light:'Light & Color',color:'Color Tools',film:'Film Simulation',effects:'Effects Studio',detail:'Detail & Crop',layers:'Layers & Brush',more:'More Tools'};
+ function close(){sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true');dock.querySelectorAll('button').forEach(x=>x.classList.remove('active'))}
+ function openTab(tab,btn){body.replaceChildren();title.textContent=labels[tab]||'Tools';const chosen=panels.filter(p=>groups[tab]?.includes(p.dataset.panelTitle));chosen.forEach(p=>{p.hidden=false;body.appendChild(p)});if(tab==='film'||tab==='effects'){const p=document.getElementById(tab==='film'?'filmPanel':'effectsPanel');if(p){p.hidden=false;body.appendChild(p)}}if(!chosen.length&&tab!=='film'&&tab!=='effects')body.textContent='Kontrol untuk kategori ini belum tersedia.';sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');dock.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===btn))}
+ dock.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.tab==='photo'){close();document.getElementById('photoFile').click();return}openTab(b.dataset.tab,b)}));
+ document.getElementById('sheetClose').addEventListener('click',close);sheet.addEventListener('click',e=>{if(e.target===sheet)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ window.toggleFilmLooks=f=>f===false?close():openTab('film',dock.querySelector('[data-tab="film"]'));window.openEffects=()=>openTab('effects',dock.querySelector('[data-tab="effects"]'));window.closeEffects=close;
 })();
 </script></body></html>
