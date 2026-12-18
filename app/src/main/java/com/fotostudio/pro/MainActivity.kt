@@ -12,6 +12,10 @@ import android.webkit.WebViewClient
 import android.provider.MediaStore
 import android.content.ContentValues
 import android.util.Base64
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.os.Build
+import java.io.ByteArrayOutputStream
 import android.widget.Toast
 
 class MainActivity : Activity() {
@@ -57,7 +61,7 @@ class MainActivity : Activity() {
                 val bytes = Base64.decode(dataUrl.substringAfter(","), Base64.DEFAULT)
                 val values = ContentValues().apply {
                     put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
-                    put(MediaStore.Images.Media.MIME_TYPE, when { fileName.endsWith(".png", ignoreCase = true) -> "image/png"; fileName.endsWith(".webp", ignoreCase = true) -> "image/webp"; else -> "image/jpeg" })
+                    put(MediaStore.Images.Media.MIME_TYPE, when { fileName.endsWith(".png", ignoreCase = true) -> "image/png"; fileName.endsWith(".webp", ignoreCase = true) -> "image/webp"; fileName.endsWith(".tiff", ignoreCase = true) || fileName.endsWith(".tif", ignoreCase = true) -> "image/tiff"; fileName.endsWith(".gif", ignoreCase = true) -> "image/gif"; else -> "image/jpeg" })
                     put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/FotoStudio")
                 }
                 val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
@@ -68,6 +72,27 @@ class MainActivity : Activity() {
             } catch (e: Exception) {
                 runOnUiThread { Toast.makeText(this@MainActivity, "Gagal menyimpan foto", Toast.LENGTH_SHORT).show() }
             }
+        }
+        @JavascriptInterface fun saveHeic(dataUrl: String, fileName: String): Boolean {
+            if (Build.VERSION.SDK_INT < 30) return false
+            try {
+                val bytes = Base64.decode(dataUrl.substringAfter(","), Base64.DEFAULT)
+                val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return false
+                val stream = ByteArrayOutputStream()
+                val format = Bitmap.CompressFormat.valueOf("HEIC")
+                val ok = bitmap.compress(format, 90, stream)
+                bitmap.recycle()
+                if (!ok) return false
+                val values = ContentValues().apply {
+                    put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
+                    put(MediaStore.Images.Media.MIME_TYPE, "image/heic")
+                    put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/FotoStudio")
+                }
+                val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return false
+                contentResolver.openOutputStream(uri)?.use { it.write(stream.toByteArray()) } ?: return false
+                runOnUiThread { Toast.makeText(this@MainActivity, "HEIC tersimpan di Pictures/FotoStudio", Toast.LENGTH_LONG).show() }
+                return true
+            } catch (e: Exception) { return false }
         }
     }
 }
