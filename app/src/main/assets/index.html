@@ -116,8 +116,61 @@ body{padding-bottom:86px;overflow-x:hidden}
 #toolSheetBody .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 #sheetClose{padding:8px 12px}
 @media(min-width:760px){#editorDock{left:50%;right:auto;transform:translateX(-50%);width:min(760px,96vw);border:1px solid var(--line);border-radius:16px 16px 0 0}#toolSheetCard{width:min(760px,100%);margin:0 auto}}
+ 
+/* Warm light theme and application preferences */
+:root[data-theme="warm"]{--bg:#eee9df;--panel:#faf7f0;--line:#ddd3c4;--gold:#b58a52;--muted:#82796d}
+:root[data-theme="warm"] body{color:#37332d;background:var(--bg)}
+:root[data-theme="warm"] header{background:#f8f4ec;color:#37332d;box-shadow:0 2px 10px #55432a12}
+:root[data-theme="warm"] .stage{background:#e2dbcf;border-color:#d5caba;box-shadow:0 5px 18px #6d5a3a18}
+:root[data-theme="warm"] button,:root[data-theme="warm"] .btn{background:#eee7dc;color:#40382e;border-color:#d9cdbd}
+:root[data-theme="warm"] .primary{background:var(--gold)!important;color:#fff!important;border-color:var(--gold)!important}
+:root[data-theme="warm"] input[type=text],:root[data-theme="warm"] input[type=number],:root[data-theme="warm"] select,:root[data-theme="warm"] textarea{background:#fffdf8;color:#38332d;border-color:#d9cdbd}
+:root[data-theme="warm"] label{color:#50483e}
+:root[data-theme="warm"] .layer{background:#eee8de}
+:root[data-theme="warm"] #editorDock{background:rgba(249,245,237,.97);border-color:#d9cdbd;box-shadow:0 -5px 20px #57472a12}
+:root[data-theme="warm"] #editorDock button{color:#655b4e}
+:root[data-theme="warm"] #editorDock button.active{background:#e9ddca;color:#805d32}
+:root[data-theme="warm"] #toolSheet{background:#4c413355}
+:root[data-theme="warm"] #toolSheetCard,:root[data-theme="warm"] #toolSheetHead{background:#faf7f0;border-color:#ddd3c4;color:#37332d}
+:root[data-theme="warm"] #toolSheetTitle{color:var(--gold)}
+:root[data-theme="warm"] #sheetClose{background:#eee7dc;color:#40382e}
+:root[data-theme="warm"] #toolSheetBody>.panel{background:#f5f0e7;border-color:#ddd3c4}
+:root[data-theme="warm"] #quickActions{border-color:#ddd3c4!important}
+:root[data-theme="warm"] .hint,:root[data-theme="warm"] small{color:#82796d}
+body.hide-hints .hint{display:none!important}
+:root[data-theme="warm"] input[type=range]{accent-color:var(--gold)}
+:root[data-theme="warm"] #appSettingsCard{background:#faf7f0;color:#37332d;border-color:#ddd3c4}
+:root[data-theme="warm"] .settingsSection{background:#f3eee5;border-color:#e1d7c8}
+:root[data-theme="warm"] .settingsSection h3{color:#755735}
+:root[data-theme="warm"] .settingsNav button{background:#eee7dc;color:#51483d}
+:root[data-theme="warm"] .settingsNav button.active{background:#e5d7c1;color:#684a28}
+:root[data-theme="dark"]{--bg:#111318;--panel:#1b1f28;--line:#303744;--gold:#e6b86a;--muted:#9da7b6}
+:root[data-theme="dark"] body{color:#f6f7f9}
+#topMenuButton{width:38px;height:38px;padding:0;border-radius:12px;font-size:22px;line-height:1}
+#appSettings{position:fixed;inset:0;z-index:120;background:#16130f88;display:none;align-items:flex-start;justify-content:center;padding: max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+#appSettings.open{display:flex}
+#appSettingsCard{width:min(680px,100%);max-height:calc(100dvh - 24px);overflow:auto;background:#1b1f28;color:#f6f7f9;border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 18px 60px #0005}
+#appSettingsHead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-14px;z-index:4;background:inherit;padding:6px 0 12px;border-bottom:1px solid var(--line)}
+#appSettingsHead h2{font-size:16px;margin:0}
+.settingsNav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:12px 0}
+.settingsNav button{white-space:normal;min-height:42px}
+.settingsNav button.active{background:#3a3022;color:var(--gold);border-color:var(--gold)}
+.settingsPage{display:none}.settingsPage.active{display:block}
+.settingsSection{border:1px solid var(--line);border-radius:13px;padding:12px;margin:8px 0;background:var(--panel)}
+.settingsSection h3{font-size:12px;letter-spacing:.04em;margin:0 0 8px;color:var(--gold)}
+.settingsSection p{margin:4px 0 10px}
+.settingsField{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap}
+.settingsField>span:first-child{flex:1;min-width:140px}
+.settingsField select{min-width:145px}
+.settingsToggle{display:flex;align-items:center;gap:8px;justify-content:flex-start;margin:10px 0}
+.settingsToggle input{width:18px;height:18px;accent-color:var(--gold)}
+:root[data-density="compact"] #appSettingsCard{padding:10px}
+:root[data-density="compact"] .settingsSection{padding:9px;margin:6px 0}
+:root[data-density="comfortable"] .settingsSection{padding:16px;margin:11px 0}
+@media(min-width:760px){#appSettings{align-items:center}#appSettingsCard{max-height:88vh}}
+
 </style></head><body>
-<header><div><h1>FotoStudio <span style="color:var(--gold)">PRO+</span></h1><small>Creative photo workstation · v2</small></div><span>✦</span></header>
+<header><div><h1>FotoStudio <span style="color:var(--gold)">PRO+</span></h1><small>Creative photo workstation · v2</small></div><button id="topMenuButton" type="button" aria-label="Pengaturan" onclick="openAppSettings()">⋮</button></header>
 <div class="wrap">
 <div class="stage" id="stage"><div class="empty" id="empty">Pilih foto untuk mulai berkarya</div><canvas id="canvas" hidden></canvas></div>
 <div class="toolbar">
@@ -138,6 +191,18 @@ body{padding-bottom:86px;overflow-x:hidden}
 </div>
 
 <div id="toolSheet" aria-hidden="true"><div id="toolSheetCard"><div id="toolSheetHead"><span id="toolSheetTitle">Light</span><button id="sheetClose" type="button">Tutup ✕</button></div><div id="toolSheetBody"></div><div id="quickActions" class="row" style="padding:12px 0;border-top:1px solid var(--line)"><button onclick="undo()">↶ Undo</button><button onclick="redo()">↷ Redo</button><button onclick="toggleCompare()">Before / After</button><button onclick="resetAdjust()">Reset warna</button><button onclick="resetAllEdits()">Reset semua</button><button class="primary" onclick="save('image/jpeg')">Ekspor JPG</button><button onclick="save('image/png')">PNG</button></div></div></div>
+<div id="appSettings" aria-hidden="true" onclick="if(event.target===this)closeAppSettings()"><div id="appSettingsCard" role="dialog" aria-modal="true" aria-label="Pengaturan FotoStudio"><div id="appSettingsHead"><div><h2>Pengaturan aplikasi</h2><small>Atur pengalaman FotoStudio Pro+</small></div><button type="button" onclick="closeAppSettings()">Tutup ✕</button></div>
+<nav class="settingsNav" aria-label="Kategori pengaturan"><button type="button" class="active" data-settings-page="appearance">Tampilan</button><button type="button" data-settings-page="preferences">Preferensi</button><button type="button" data-settings-page="editor">Editor</button><button type="button" data-settings-page="export">Ekspor</button><button type="button" data-settings-page="storage">Penyimpanan</button><button type="button" data-settings-page="about">Tentang</button></nav>
+<section class="settingsPage active" data-settings-content="appearance">
+<div class="settingsSection"><h3>GAYA TAMPILAN</h3><label class="settingsField"><span>Tema aplikasi</span><select id="prefTheme"><option value="warm">Warm Light · rekomendasi</option><option value="dark">Dark</option></select></label><label class="settingsField"><span>Warna aksen</span><select id="prefAccent"><option value="champagne">Champagne</option><option value="sage">Sage Green</option><option value="terracotta">Terracotta</option><option value="blue">Dusty Blue</option><option value="plum">Soft Plum</option></select></label><label class="settingsField"><span>Kepadatan tampilan</span><select id="prefDensity"><option value="comfortable">Nyaman</option><option value="compact">Ringkas</option></select></label><label class="settingsField"><span>Latar area foto</span><select id="prefCanvas"><option value="warm">Warm Grey</option><option value="dark">Dark</option><option value="light">Light</option><option value="checker">Checkerboard</option></select></label></div>
+<div class="settingsSection"><h3>KENYAMANAN</h3><label class="settingsToggle"><input id="prefHints" type="checkbox" checked><span>Tampilkan petunjuk kecil di panel</span></label><p class="hint">Pengaturan tampilan diterapkan langsung dan disimpan di perangkat ini.</p></div></section>
+<section class="settingsPage" data-settings-content="preferences"><div class="settingsSection"><h3>PREFERENSI UMUM</h3><label class="settingsToggle"><input id="prefConfirmReset" type="checkbox" checked><span>Konfirmasi sebelum reset semua edit</span></label><label class="settingsToggle"><input id="prefRestoreLast" type="checkbox" checked><span>Ingat pilihan tema dan preferensi terakhir</span></label><label class="settingsToggle"><input id="prefCompareOriginal" type="checkbox"><span>Mulai mode Before / After dari foto asli</span></label><p class="hint">Preferensi berlaku untuk aplikasi pada perangkat ini.</p></div><div class="settingsSection"><h3>ALUR KERJA</h3><label class="settingsField"><span>Perilaku setelah memilih foto</span><select id="prefAfterImport"><option value="stay">Tetap di layar utama</option><option value="light">Buka Light & Color</option><option value="film">Buka Film Simulation</option></select></label><label class="settingsField"><span>Format nama file</span><select id="prefFilename"><option value="timestamp">FotoStudio + tanggal</option><option value="simple">FotoStudio + nomor</option></select></label></div></section>
+<section class="settingsPage" data-settings-content="editor"><div class="settingsSection"><h3>AREA KERJA</h3><label class="settingsField"><span>Rasio area preview</span><select id="prefPreview"><option value="fit">Menyesuaikan layar</option><option value="square">Kotak</option><option value="wide">Landscape</option></select></label><label class="settingsField"><span>Posisi panel alat</span><select id="prefPanelPosition"><option value="bottom">Panel dari bawah</option><option value="center">Panel di tengah</option></select></label><label class="settingsToggle"><input id="prefKeepPanel" type="checkbox" checked><span>Tetap buka kategori alat setelah memilih kontrol</span></label></div><div class="settingsSection"><h3>TOOLS CEPAT</h3><p class="hint">Undo, Redo, Before / After, Reset, dan Ekspor tersedia di bagian bawah panel alat. Impor foto tersedia dari tombol Foto di dock bawah.</p><button type="button" onclick="closeAppSettings();openEffects()">Buka Effects Studio</button></div></section>
+<section class="settingsPage" data-settings-content="export"><div class="settingsSection"><h3>PENGATURAN EKSPOR DEFAULT</h3><label class="settingsField"><span>Format default</span><select id="prefExportFormat"><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></label><label class="settingsField"><span>Kualitas gambar</span><input id="prefExportQuality" type="range" min="50" max="100" value="94" style="max-width:180px"><output id="prefExportQualityValue">94%</output></label><label class="settingsField"><span>Lebar output</span><select id="prefExportWidth"><option value="0">Ukuran asli</option><option value="2048">2048 px</option><option value="3000">3000 px</option><option value="4096">4096 px</option></select></label><p class="hint">JPEG dan WebP memakai kompresi; PNG mempertahankan kualitas tanpa kompresi lossy.</p><button type="button" class="primary" onclick="applyExportPreferences()">Terapkan ke kontrol ekspor</button></div></section>
+<section class="settingsPage" data-settings-content="storage"><div class="settingsSection"><h3>DATA LOKAL</h3><p class="hint">Preset pengguna dan preferensi disimpan di penyimpanan lokal aplikasi. File proyek .fsp disimpan saat lu menekan Save Project.</p><button type="button" onclick="closeAppSettings();document.getElementById('projectPanel')?.scrollIntoView({behavior:'smooth'})">Buka Project Workspace</button></div><div class="settingsSection"><h3>KELOLA PREFERENSI</h3><button type="button" onclick="resetAppPreferences()">Kembalikan pengaturan aplikasi ke default</button></div></section>
+<section class="settingsPage" data-settings-content="about"><div class="settingsSection"><h3>FOTOSTUDIO PRO+</h3><p>Creative photo workstation untuk pengolahan foto, film looks, efek, layer, retouch, dan ekspor.</p><p class="hint">Versi antarmuka: 2.0.46 · Build aplikasi mengikuti nomor rilis GitHub.</p><p class="hint">Catatan: dukungan format dan fitur bergantung pada kemampuan Android WebView dan perangkat.</p></div></section>
+<div class="row" style="justify-content:flex-end;padding-top:10px"><button type="button" onclick="resetAppPreferences()">Reset preferensi</button><button type="button" class="primary" onclick="saveAppPreferences()">Simpan pengaturan</button></div>
+</div></div>
 <nav id="editorDock" aria-label="Menu editor">
 <button data-tab="photo"><span class="dockIcon">＋</span>Foto</button><button data-tab="light"><span class="dockIcon">☼</span>Light</button><button data-tab="color"><span class="dockIcon">◉</span>Color</button><button data-tab="film"><span class="dockIcon">▧</span>Film</button><button data-tab="effects"><span class="dockIcon">✧</span>Effects</button><button data-tab="detail"><span class="dockIcon">⌁</span>Detail</button><button data-tab="layers"><span class="dockIcon">▱</span>Layers</button><button data-tab="more"><span class="dockIcon">•••</span>More</button>
 </nav>
@@ -399,4 +464,41 @@ function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
  document.getElementById('sheetClose').addEventListener('click',close);sheet.addEventListener('click',e=>{if(e.target===sheet)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
  window.toggleFilmLooks=f=>f===false?close():openTab('film',dock.querySelector('[data-tab="film"]'));window.openEffects=()=>openTab('effects',dock.querySelector('[data-tab="effects"]'));window.closeEffects=close;
 })();
+
+// App appearance and preferences.
+(function appPreferences(){
+ const root=document.documentElement,settings=document.getElementById('appSettings');
+ const defaults={theme:'warm',accent:'champagne',density:'comfortable',canvas:'warm',hints:true,confirmReset:true,restoreLast:true,compareOriginal:false,afterImport:'stay',filename:'timestamp',preview:'fit',panelPosition:'bottom',keepPanel:true,exportFormat:'image/jpeg',exportQuality:94,exportWidth:'0'};
+ let prefs={...defaults};
+ try{prefs={...prefs,...JSON.parse(localStorage.getItem('fotostudio_app_preferences')||'{}')}}catch(e){}
+ const $p=id=>document.getElementById(id);
+ function apply(){
+  root.dataset.theme=prefs.theme||'warm';root.dataset.density=prefs.density||'comfortable';
+  const colors={champagne:'#b58a52',sage:'#718b76',terracotta:'#bd795e',blue:'#7894ad',plum:'#987d9e'};
+  root.style.setProperty('--gold',colors[prefs.accent]||colors.champagne);
+  document.body.classList.toggle('hide-hints',!prefs.hints);
+  const stage=$p('stage');if(stage){const bg={warm:'#e2dbcf',dark:'#20232a',light:'#f8f7f3',checker:'repeating-conic-gradient(#d8d3ca 0% 25%,#f4f1eb 0% 50%) 0 / 22px 22px'};stage.style.background=bg[prefs.canvas]||bg.warm}
+  const preview=$p('stage');if(preview){preview.style.aspectRatio=prefs.preview==='square'?'1 / 1':prefs.preview==='wide'?'16 / 9':'';if(prefs.preview!=='fit')preview.style.height='auto';else preview.style.height='clamp(250px,54vh,560px)'}
+  if(prefs.panelPosition==='center')$p('toolSheetCard').style.margin='auto';else $p('toolSheetCard').style.margin='0 auto';
+ }
+ function populate(){
+  const map={prefTheme:'theme',prefAccent:'accent',prefDensity:'density',prefCanvas:'canvas',prefHints:'hints',prefConfirmReset:'confirmReset',prefRestoreLast:'restoreLast',prefCompareOriginal:'compareOriginal',prefAfterImport:'afterImport',prefFilename:'filename',prefPreview:'preview',prefPanelPosition:'panelPosition',prefKeepPanel:'keepPanel',prefExportFormat:'exportFormat',prefExportQuality:'exportQuality',prefExportWidth:'exportWidth'};
+  Object.entries(map).forEach(([id,k])=>{const el=$p(id);if(!el)return;if(el.type==='checkbox')el.checked=!!prefs[k];else el.value=prefs[k]??defaults[k]});
+  $p('prefExportQualityValue').textContent=(prefs.exportQuality||94)+'%';
+ }
+ function read(){
+  const map={prefTheme:'theme',prefAccent:'accent',prefDensity:'density',prefCanvas:'canvas',prefHints:'hints',prefConfirmReset:'confirmReset',prefRestoreLast:'restoreLast',prefCompareOriginal:'compareOriginal',prefAfterImport:'afterImport',prefFilename:'filename',prefPreview:'preview',prefPanelPosition:'panelPosition',prefKeepPanel:'keepPanel',prefExportFormat:'exportFormat',prefExportQuality:'exportQuality',prefExportWidth:'exportWidth'};
+  Object.entries(map).forEach(([id,k])=>{const el=$p(id);if(el)prefs[k]=el.type==='checkbox'?el.checked:el.type==='range'?Number(el.value):el.value});
+ }
+ window.openAppSettings=()=>{populate();settings.classList.add('open');settings.setAttribute('aria-hidden','false')};
+ window.closeAppSettings=()=>{settings.classList.remove('open');settings.setAttribute('aria-hidden','true')};
+ window.saveAppPreferences=()=>{read();apply();try{localStorage.setItem('fotostudio_app_preferences',JSON.stringify(prefs));closeAppSettings();}catch(e){alert('Pengaturan tidak bisa disimpan: '+e.message)}};
+ window.resetAppPreferences=()=>{prefs={...defaults};populate();apply();try{localStorage.setItem('fotostudio_app_preferences',JSON.stringify(prefs))}catch(e){}};
+ window.applyExportPreferences=()=>{read();$p('exportFormat').value=prefs.exportFormat;$p('exportQuality').value=prefs.exportQuality;$p('exportQualityValue').textContent=prefs.exportQuality+'%';$p('exportWidth').value=prefs.exportWidth;};
+ document.querySelectorAll('[data-settings-page]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-settings-page]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-settings-content]').forEach(x=>x.classList.toggle('active',x.dataset.settingsContent===b.dataset.settingsPage))}));
+ $p('prefExportQuality').addEventListener('input',e=>$p('prefExportQualityValue').textContent=e.target.value+'%');
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAppSettings()});
+ apply();populate();
+})();
+
 </script></body></html>
