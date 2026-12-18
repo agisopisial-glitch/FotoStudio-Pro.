@@ -118,6 +118,11 @@ body{padding-bottom:86px;overflow-x:hidden}
 #toolSheetBody #filmPanel:not([hidden]),#toolSheetBody #effectsPanel:not([hidden]){display:block}
 #toolSheetBody .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 #sheetClose{padding:8px 12px}
+/* Persistent tool-sheet actions: keep Undo/Redo/Reset reachable while panels change. */
+#quickActions{position:sticky;bottom:-16px;z-index:8;background:inherit;display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 calc(10px + env(safe-area-inset-bottom))!important;margin-top:8px}
+#quickActions button{flex:1 1 calc(33.333% - 6px);min-width:0;padding:9px 7px;font-size:11px}
+#toolSheetBody{min-height:1px}
+
 @media(min-width:760px){#editorDock{left:50%;right:auto;transform:translateX(-50%);width:min(760px,96vw);border:1px solid var(--line);border-radius:16px 16px 0 0}#toolSheetCard{width:min(760px,100%);margin:0 auto}}
  
 /* Warm light theme and application preferences */
@@ -721,36 +726,42 @@ function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
  if(bars[1])bars[1].hidden=true;
  const panels=[...wrap.querySelectorAll(':scope > .panel')];
  panels.forEach(p=>{const h=p.querySelector(':scope > h2');if(h){const c=document.createElement('div');c.className='panelContent';[...p.childNodes].forEach(n=>{if(n!==h)c.appendChild(n)});p.replaceChildren(c);p.dataset.panelTitle=h.textContent.replace(/\s+/g,' ').trim().toUpperCase()}p.hidden=true});
- // Keep every tool panel in a persistent parking container. Moving between tabs must
- // never discard the previous panel when toolSheetBody is cleared.
+ // Keep a stable reference to every panel. Panels are parked outside the sheet
+ // between views; the sheet itself is never used as their storage.
+ const panels=[...wrap.querySelectorAll(':scope > .panel')];
  const panelHome=document.createElement('div');panelHome.id='toolPanelHome';panelHome.hidden=true;wrap.appendChild(panelHome);
- panels.forEach(p=>panelHome.appendChild(p));
+ panels.forEach(p=>{
+  const h=p.querySelector(':scope > h2');
+  if(h){
+   const c=document.createElement('div');c.className='panelContent';
+   [...p.childNodes].forEach(n=>{if(n!==h)c.appendChild(n)});
+   p.replaceChildren(c);p.dataset.panelTitle=h.textContent.replace(/\\s+/g,' ').trim().toUpperCase();
+  }
+  p.hidden=true;panelHome.appendChild(p);
+ });
  const sheet=document.getElementById('toolSheet'),body=document.getElementById('toolSheetBody'),title=document.getElementById('toolSheetTitle'),dock=document.getElementById('editorDock');
  const groups={light:['LIGHT & COLOR','RGB CURVES & LOCAL LIGHT','TONE CURVE & HSL COLOR MIXER'],color:['ADVANCED COLOR GRADING','IMPORT 3D LUT (.CUBE)','PRESET MANAGER'],film:['FILM SIMULATION & SOCIAL LOOKS'],effects:['EFFECTS STUDIO'],detail:['PRO DETAIL & RETOUCH','PERSPECTIVE & LENS GEOMETRY','CROP & GEOMETRY'],layers:['LAYERS · OBJECTS','BRUSH & TEXT','PRO TRANSFORM & BRUSH'],more:['WORKFLOW','BATCH EXPORT','EXPORT CONTROL','PROJECT WORKSPACE']};
  const labels={light:'Light & Color',color:'Color Tools',film:'Film Simulation',effects:'Effects Studio',detail:'Detail & Crop',layers:'Layers & Brush',more:'More Tools'};
- function close(){sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true');document.body.classList.remove('editor-panel-open');dock.querySelectorAll('button').forEach(x=>x.classList.remove('active'))}
- function openTab(tab,btn){
-  // Return the previously displayed panel to its home before clearing the sheet.
-  body.querySelectorAll(':scope > .panel').forEach(p=>panelHome.appendChild(p));
+ function parkAllPanels(){
+  panels.forEach(p=>{if(p.parentNode!==panelHome)panelHome.appendChild(p);p.hidden=true;p.style.removeProperty('display')});
   body.replaceChildren();
+ }
+ function close(){
+  parkAllPanels();
+  sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true');document.body.classList.remove('editor-panel-open');
+  dock.querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+ }
+ function openTab(tab,btn){
+  parkAllPanels();
   title.textContent=labels[tab]||'Tools';
-  const special=(tab==='film'||tab==='effects');
-  const target=special?document.getElementById(tab==='film'?'filmPanel':'effectsPanel'):null;
-  const wanted=(groups[tab]||[]).map(x=>x.replace(/\s+/g,' ').trim().toUpperCase());
-  const chosen=special?(target?[target]:[]):panels.filter(p=>wanted.includes(p.dataset.panelTitle));
-  chosen.forEach(p=>{
-    p.removeAttribute('hidden');
-    p.hidden=false;
-    p.style.setProperty('display','block','important');
-    body.appendChild(p);
-  });
+  const wanted=(groups[tab]||[]).map(x=>x.replace(/\\s+/g,' ').trim().toUpperCase());
+  const chosen=(tab==='film'||tab==='effects')
+   ? panels.filter(p=>p.id===(tab==='film'?'filmPanel':'effectsPanel'))
+   : panels.filter(p=>wanted.includes(p.dataset.panelTitle));
+  chosen.forEach(p=>{p.hidden=false;p.style.setProperty('display','block','important');body.appendChild(p)});
   if(!chosen.length)body.textContent='Kontrol untuk kategori ini belum tersedia.';
-  sheet.classList.add('open');
-  sheet.setAttribute('aria-hidden','false');
-  document.body.classList.add('editor-panel-open');
-  body.scrollTop=0;
-  const card=document.getElementById('toolSheetCard');
-  if(card)card.scrollTop=0;
+  sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');document.body.classList.add('editor-panel-open');
+  body.scrollTop=0;const card=document.getElementById('toolSheetCard');if(card)card.scrollTop=0;
   dock.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===btn));
  }
  dock.addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;if(b.dataset.tab==='photo'){close();const input=document.getElementById('photoFile');try{input.click()}catch(err){console.error(err)}return}openTab(b.dataset.tab,b)});
