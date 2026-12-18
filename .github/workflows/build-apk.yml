@@ -2,6 +2,10 @@ name: Build FotoStudio APK
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - 'preview/**'
+      - '.github/workflows/deploy-preview.yml'
+      - 'docs/**'
   workflow_dispatch:
 permissions:
   contents: write
