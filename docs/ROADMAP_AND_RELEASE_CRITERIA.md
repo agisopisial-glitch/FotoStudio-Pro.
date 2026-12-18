@@ -62,6 +62,19 @@ A release candidate must pass every applicable P0 item. Record device, Android v
 - [ ] More robust undo/redo and recovery from interrupted editing.
 - [ ] Localization and accessibility refinements based on feedback.
 
+## Tahap 3 — Professional Editing Workspace (active)
+
+Scope is split into verifiable increments so existing tools are not rebuilt unnecessarily:
+
+- [x] Audit existing implementation: RGB curves, HSL mixer, color grading, blend modes, object layers, and `.fsp` project import/export already exist in some form.
+- [x] Stage 3A foundation: replace partial JSON undo/redo snapshots with complete in-memory editor-state snapshots, including source image reference and dimensions, layers and stroke points, adjustment objects, tone/HSL/curves, grading, LUT reference, effects, and geometry state. Restore also synchronizes visible controls.
+- [ ] Stage 3B: true per-layer masks with editable brush strokes, invert/disable, persistence in `.fsp`, and correct rendering.
+- [ ] Stage 3C: non-destructive adjustment layers with per-layer parameters and blend/opacity controls.
+- [ ] Stage 3D: improve project serialization/versioning and verify save → close → reopen round-trip.
+- [ ] Stage 3E: device QA for history, masks, adjustment layers, project recovery, and performance on large images.
+
+Stage 3A code commit: `56847f5344262ef8a17e8ffeb76b96930f387b00`. JavaScript syntax compilation passed. Runtime behavior still requires preview/device testing; no Stage 3 feature is considered user-verified until tested.
+
 ## Roadmap and exit gates
 
 ### Phase 0 — Stabilize the foundation
