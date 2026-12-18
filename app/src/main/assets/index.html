@@ -72,6 +72,25 @@ body{padding-bottom:86px}
  #editorDock{left:50%;right:auto;transform:translateX(-50%);width:min(700px,94vw);border:1px solid #39414e;border-radius:16px 16px 0 0}
  #toolSheetCard{width:min(760px,100%);margin:0 auto}
 }
+
+/* Final compact interaction polish */
+body{padding-bottom:94px}
+.wrap{max-width:980px;padding-top:7px}
+header{padding:8px 13px}
+.stage{position:relative;top:auto;height:clamp(240px,52vh,560px);border-radius:16px;margin-bottom:7px}
+.stage canvas{max-height:50vh}
+.toolbar{padding:5px 0}
+.toolbar:first-of-type{min-height:48px}
+.toolbar:first-of-type label{margin:0}
+#toolSheetBody .panel{border-radius:12px}
+#toolSheetBody .panelContent{display:block!important}
+#toolSheetBody #filmPanel,#toolSheetBody #effectsPanel{display:block!important}
+#toolSheetBody #filmPanel[hidden],#toolSheetBody #effectsPanel[hidden]{display:block!important}
+#toolSheetBody .panel>summary{display:none}
+#toolSheetBody .panelContent{border:0;padding:4px 2px 12px}
+#quickActions button{flex:1 1 auto}
+@media(min-width:760px){.stage{height:55vh}.stage canvas{max-height:53vh}}
+
 </style></head><body>
 <header><div><h1>FotoStudio <span style="color:var(--gold)">PRO+</span></h1><small>Creative photo workstation · v2</small></div><span>✦</span></header>
 <div class="wrap">
@@ -92,6 +111,12 @@ body{padding-bottom:86px}
 <div class="panel" id="proToolsPanel"><h2>PRO TRANSFORM & BRUSH</h2><label><span>Straighten / Horizon</span><span id="straightValue">0°</span></label><input id="straighten" type="range" min="-15" max="15" step="0.1" value="0"><div class="row"><button onclick="setBrushMode('paint')">Brush Paint</button><button onclick="setBrushMode('erase')">Brush Erase</button><button onclick="setBrushMode('off')">Brush Off</button><span id="brushModeLabel" class="hint">Mode: off</span></div><p class="hint">Erase menghapus piksel dari hasil komposit di area sapuan. Gunakan undo untuk membatalkan.</p></div>
 <div class="panel" id="batchPanel"><h2>BATCH EXPORT</h2><p class="hint">Terapkan preset dan penyesuaian aktif ke banyak foto sekaligus. Setiap foto diekspor terpisah.</p><label class="btn" for="batchFiles">Pilih banyak foto</label><input id="batchFiles" type="file" accept="image/*" multiple><div class="row"><button class="primary" onclick="runBatchExport()">Export semua foto</button><span class="hint" id="batchStatus">Belum ada foto batch.</span></div></div><div class="panel" id="exportPanel"><h2>EXPORT CONTROL</h2><div class="row"><label>Format <select id="exportFormat"><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option><option value="image/tiff">TIFF (RGB)</option><option value="image/gif">GIF (still image)</option><option value="image/heic">HEIF / HEIC (Android 11+)</option></select></label><label>Quality <input id="exportQuality" type="range" min="50" max="100" value="94"></label><span id="exportQualityValue" class="hint">94%</span></div><label><span>Output width (px, 0 = original)</span><input id="exportWidth" type="number" min="0" max="12000" value="0" style="width:110px"></label><button class="primary" onclick="exportAdvanced()">Export with settings</button><p class="hint">JPEG/WebP lossy; PNG/TIFF lossless; GIF diekspor sebagai gambar statis 256 warna; HEIC memakai encoder Android 11+.</p></div>\n<div class="panel" id="projectPanel"><h2>PROJECT WORKSPACE</h2><p class="hint">Simpan proyek edit agar layer dan pengaturan dapat dilanjutkan nanti. File proyek FotoStudio menggunakan format .fsp.</p><div class="row"><button onclick="saveProject()">Save project (.fsp)</button><label class="btn" for="projectFile">Open project</label><input id="projectFile" type="file" accept=".fsp,.json,application/json" hidden><button onclick="exportLayeredPreview()">Export flattened preview</button></div><p class="hint" id="projectStatus">Proyek tersimpan lokal di perangkat; file .fsp bukan format PSD.</p></div><div class="panel" id="presetManager"><h2>PRESET MANAGER</h2><p class="hint">Simpan dan muat kombinasi pengaturan warna serta look sebagai preset lokal di perangkat ini.</p><div class="row"><button onclick="saveUserPreset()">Simpan preset</button><select id="userPresetList"><option value="">Pilih preset tersimpan</option></select><button onclick="loadUserPreset()">Muat preset</button><button onclick="deleteUserPreset()">Hapus preset</button></div><p class="hint" id="userPresetStatus">Preset tersimpan di penyimpanan browser aplikasi.</p></div><div class="panel"><h2>WORKFLOW</h2><p class="hint">Editor berbasis kanvas dengan layer objek, teks, stiker, kuas, crop persegi, transformasi, preset, penyesuaian tonal, LUT 3D, undo/redo, serta ekspor gambar. Simpan hasil ke galeri lewat tombol ekspor.</p></div>
 </div>
+
+<div id="toolSheet" aria-hidden="true"><div id="toolSheetCard"><div id="toolSheetHead"><span id="toolSheetTitle">Light</span><button id="sheetClose" type="button">Tutup ✕</button></div><div id="toolSheetBody"></div><div id="quickActions" class="row" style="padding:12px 0;border-top:1px solid var(--line)"><button onclick="undo()">↶ Undo</button><button onclick="redo()">↷ Redo</button><button onclick="toggleCompare()">Before / After</button><button onclick="resetAdjust()">Reset warna</button><button onclick="resetAllEdits()">Reset semua</button><button class="primary" onclick="save('image/jpeg')">Ekspor JPG</button><button onclick="save('image/png')">PNG</button></div></div></div>
+<nav id="editorDock" aria-label="Menu editor">
+<button data-tab="light"><span class="dockIcon">☼</span>Light</button><button data-tab="color"><span class="dockIcon">◉</span>Color</button><button data-tab="film"><span class="dockIcon">▧</span>Film</button><button data-tab="effects"><span class="dockIcon">✧</span>Effects</button><button data-tab="detail"><span class="dockIcon">⌁</span>Detail</button><button data-tab="layers"><span class="dockIcon">▱</span>Layers</button><button data-tab="more"><span class="dockIcon">•••</span>More</button>
+</nav>
+
 <script>
 const $=id=>document.getElementById(id),cv=$('canvas'),ctx=cv.getContext('2d',{willReadFrequently:true});let base=null,layers=[],selected=-1,drawMode=false,drawing=false,last=null,rotation=0,flipped=false,lut=null,history=[],future=[],brushMode='off',straightAngle=0;
 const tone={black:0,shadows:0,mid:0,highlights:0,white:0};
@@ -322,27 +347,53 @@ function applyDetail(){var sh=detail.sharpness/100,cl=detail.clarity/100,dh=deta
 function applyLut(c){let d=c.getImageData(0,0,cv.width,cv.height),a=d.data,n=lut.size-1;for(let i=0;i<a.length;i+=4){let r=Math.round(a[i]/255*n),g=Math.round(a[i+1]/255*n),b=Math.round(a[i+2]/255*n),idx=r+g*lut.size+b*lut.size*lut.size,v=lut.vals[idx];if(v){a[i]=v[0]*255;a[i+1]=v[1]*255;a[i+2]=v[2]*255}}c.putImageData(d,0,0)}
 function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
 
-// Compact mobile editor: pin the preview and turn long tool panels into accordions.
+// Compact, category-based mobile workstation.
 (function compactEditorUI(){
-  document.querySelectorAll('.panel').forEach(panel=>{
-    if(panel.tagName.toLowerCase()==='details')return;
-    const heading=panel.querySelector(':scope > h2');
-    if(!heading)return;
-    const title=heading.textContent.trim();
-    const children=Array.from(panel.childNodes).filter(n=>n!==heading);
-    const summary=document.createElement('summary');summary.textContent=title;
-    const content=document.createElement('div');content.className='panelContent';
-    children.forEach(n=>content.appendChild(n));
-    panel.innerHTML='';panel.append(summary,content);
-    panel.setAttribute('aria-label',title);
-    panel.open=false;
-  });
-  // Keep only the core editing actions prominent; the rest remain available in tool panels.
-  const bars=document.querySelectorAll('.toolbar');
-  if(bars[0])bars[0].setAttribute('aria-label','Aksi utama');
-  if(bars[1])bars[1].setAttribute('aria-label','Undo, compare, reset, export');
-  const stage=document.getElementById('stage');
-  if(stage){stage.addEventListener('click',()=>{if(!document.getElementById('canvas').hidden)stage.classList.add('has-photo')})}
+ const bars=[...document.querySelectorAll('.toolbar')];
+ if(bars[0]){bars[0].setAttribute('aria-label','Foto dan aksi cepat');}
+ if(bars[1])bars[1].style.display='none';
+ const panels=[...document.querySelectorAll('.panel')];
+ panels.forEach(panel=>{
+   if(panel.id==='filmPanel'||panel.id==='effectsPanel')return;
+   const heading=panel.querySelector(':scope > h2'); if(!heading)return;
+   const title=heading.textContent.trim(), children=[...panel.childNodes].filter(n=>n!==heading);
+   const summary=document.createElement('summary');summary.textContent=title;
+   const content=document.createElement('div');content.className='panelContent';
+   children.forEach(n=>content.appendChild(n));
+   panel.innerHTML='';panel.append(summary,content);panel.setAttribute('aria-label',title);panel.open=true;
+ });
+ const sheet=document.getElementById('toolSheet'),body=document.getElementById('toolSheetBody'),titleEl=document.getElementById('toolSheetTitle');
+ const allPanels=[...document.querySelectorAll('.panel')];
+ const groups={
+  light:['LIGHT & COLOR','RGB CURVES & LOCAL LIGHT','TONE CURVE & HSL COLOR MIXER'],
+  color:['ADVANCED COLOR GRADING','IMPORT 3D LUT (.CUBE)','PRESET MANAGER'],
+  film:['FILM SIMULATION & SOCIAL LOOKS'],
+  effects:['EFFECTS STUDIO'],
+  detail:['PRO DETAIL & RETOUCH','PERSPECTIVE & LENS GEOMETRY','CROP & GEOMETRY'],
+  layers:['LAYERS · OBJECTS','BRUSH & TEXT'],
+  more:['PRO TRANSFORM & BRUSH','BATCH EXPORT','EXPORT CONTROL','PROJECT WORKSPACE','WORKFLOW']
+ };
+ const labels={light:'Light',color:'Color',film:'Film Simulation',effects:'Effects Studio',detail:'Detail & Crop',layers:'Layers & Tools',more:'More Tools'};
+ const byName=new Map(allPanels.map(p=>[p.getAttribute('aria-label')||p.querySelector('h2')?.textContent?.trim()||'',p]));
+ function openTab(tab){
+   body.replaceChildren();titleEl.textContent=labels[tab]||'Tools';
+   (groups[tab]||[]).forEach(name=>{let p=byName.get(name);if(p){p.hidden=false;p.open=true;body.appendChild(p)}});
+   if(tab==='film'){const p=document.getElementById('filmPanel');p.hidden=false;body.appendChild(p)}
+   if(tab==='effects'){const p=document.getElementById('effectsPanel');p.hidden=false;body.appendChild(p)}
+   sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');
+   document.querySelectorAll('#editorDock button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ }
+ function closeSheet(){sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true');document.querySelectorAll('#editorDock button').forEach(b=>b.classList.remove('active'))}
+ document.querySelectorAll('#editorDock button').forEach(b=>b.addEventListener('click',()=>openTab(b.dataset.tab)));
+ document.getElementById('sheetClose').addEventListener('click',closeSheet);
+ sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+ window.toggleFilmLooks=function(force){if(force===false){closeSheet();return}openTab('film')};
+ window.openEffects=function(){openTab('effects')};
+ window.closeEffects=closeSheet;
+ // Keep the preview spacious and the top row limited to image import.
+ if(bars[0]){[...bars[0].querySelectorAll('button')].forEach(b=>b.style.display='none');}
+ const stage=document.getElementById('stage');
+ if(stage)stage.addEventListener('click',()=>stage.classList.add('has-photo'));
 })();
 
 /* Category dock + contextual bottom sheet: controls stay hidden until requested. */
