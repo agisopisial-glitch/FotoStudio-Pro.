@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" data-theme="warm"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#eee9df"><title>FotoStudio Pro+</title>
+<html lang="id" data-theme="warm"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#eee9df"><title>FotoStudio Pro+ — Preview</title>
 <style>
 :root{--bg:#111318;--panel:#1b1f28;--line:#303744;--gold:#e6b86a;--muted:#9da7b6}
 *{box-sizing:border-box}
@@ -71,10 +71,6 @@ body.editor-panel-open .wrap{padding-bottom:48vh}
 #toolSheetBody #filmPanel,#toolSheetBody #effectsPanel{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 #toolSheetBody #filmPanel h2,#toolSheetBody #effectsPanel h2{display:block;font-size:12px;color:var(--gold)}
 #sheetClose{border:0;background:#303744;border-radius:9px;padding:8px 12px}
-#quickActions{position:sticky;bottom:-16px;z-index:8;background:inherit;display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 calc(10px + env(safe-area-inset-bottom))!important;margin-top:8px}
-#quickActions button{flex:1 1 calc(33.333% - 6px);min-width:0;padding:9px 7px;font-size:11px}
-#toolSheetBody{min-height:1px}
-
 @media(min-width:760px){
  #editorDock{left:50%;right:auto;transform:translateX(-50%);width:min(700px,94vw);border:1px solid #39414e;border-radius:16px 16px 0 0}
  #toolSheetCard{width:min(760px,100%);margin:0 auto}
@@ -122,6 +118,11 @@ body{padding-bottom:86px;overflow-x:hidden}
 #toolSheetBody #filmPanel:not([hidden]),#toolSheetBody #effectsPanel:not([hidden]){display:block}
 #toolSheetBody .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 #sheetClose{padding:8px 12px}
+/* Persistent tool-sheet actions: keep Undo/Redo/Reset reachable while panels change. */
+#quickActions{position:sticky;bottom:-16px;z-index:8;background:inherit;display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 calc(10px + env(safe-area-inset-bottom))!important;margin-top:8px}
+#quickActions button{flex:1 1 calc(33.333% - 6px);min-width:0;padding:9px 7px;font-size:11px}
+#toolSheetBody{min-height:1px}
+
 @media(min-width:760px){#editorDock{left:50%;right:auto;transform:translateX(-50%);width:min(760px,96vw);border:1px solid var(--line);border-radius:16px 16px 0 0}#toolSheetCard{width:min(760px,100%);margin:0 auto}}
  
 /* Warm light theme and application preferences */
@@ -285,7 +286,144 @@ body.editor-panel-open .wrap{padding-bottom:10px!important}
 .foto-select-toast{position:fixed;left:50%;bottom:calc(94px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:140;padding:9px 14px;border-radius:20px;background:#202a38;color:white;font:600 12px system-ui;box-shadow:0 5px 18px #0003;pointer-events:none;animation:fotoToastIn .18s ease-out}
 @keyframes fotoToastIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 
+</style>
+<style id="film-panel-visibility-guard">
+/* Keep the selected film/effects tool visible after it is moved into the sheet. */
+#toolSheet.open #toolSheetBody #filmPanel:not([hidden]),
+#toolSheet.open #toolSheetBody #effectsPanel:not([hidden]){
+ display:block!important;visibility:visible!important;opacity:1!important;
+ position:relative!important;z-index:2!important;
+}
+#toolSheet.open #toolSheetBody #filmPanel:not([hidden])>*,
+#toolSheet.open #toolSheetBody #effectsPanel:not([hidden])>*{visibility:visible!important}
+#toolSheet.open #toolSheetBody #presets,
+#toolSheet.open #toolSheetBody #effectChoices{min-height:48px!important}
+</style><style id="previewNotice">#previewNoticeBar{position:relative;z-index:200;background:#dce9f8;color:#17324f;text-align:center;padding:7px 10px;font:600 12px system-ui;border-bottom:1px solid #b8cde4}html[data-theme="dark"] #previewNoticeBar{background:#22364c;color:#e8f2ff}</style><style id="film-effects-preview-fix">
+/* Definitive mobile layout: reserve real space for the canvas and use swipe rails. */
+@media(max-width:759px){
+  body.editor-panel-open .stage{
+    height:clamp(155px,35vh,330px)!important;
+    min-height:155px!important;
+    margin:4px 0 8px!important;
+  }
+  body.editor-panel-open .stage canvas{
+    max-height:33vh!important;
+    max-width:100%!important;
+    object-fit:contain!important;
+  }
+  body.editor-panel-open .wrap{padding-bottom:8px!important}
+  #toolSheet{
+    inset:auto 0 calc(76px + env(safe-area-inset-bottom)) 0!important;
+    height:auto!important;
+    max-height:27vh!important;
+    min-height:0!important;
+    align-items:flex-end!important;
+    background:transparent!important;
+    pointer-events:none!important;
+  }
+  #toolSheetCard{
+    width:100%!important;
+    max-height:27vh!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    padding:7px 10px calc(8px + env(safe-area-inset-bottom))!important;
+    border-radius:15px 15px 0 0!important;
+    pointer-events:auto!important;
+  }
+  #toolSheetHead{padding:2px 0 6px!important;margin:0 0 4px!important}
+  #toolSheetBody #filmPanel,#toolSheetBody #effectsPanel{
+    display:block!important;max-width:100%!important;
+    padding:3px 0!important;margin:0!important;
+    border:0!important;background:transparent!important;
+    overflow:visible!important;
+  }
+  #toolSheetBody #filmPanel .grid,
+  #toolSheetBody #effectsPanel .grid{
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    width:100%!important;max-width:100%!important;
+    gap:9px!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+    -webkit-overflow-scrolling:touch!important;
+    overscroll-behavior-x:contain!important;
+    scroll-snap-type:x mandatory!important;
+    touch-action:pan-x!important;
+    padding:7px 3px 11px!important;
+    scrollbar-width:thin!important;
+  }
+  #toolSheetBody #filmPanel .grid button,
+  #toolSheetBody #effectsPanel .grid button{
+    display:inline-flex!important;
+    flex:0 0 116px!important;
+    width:116px!important;min-width:116px!important;max-width:116px!important;
+    min-height:44px!important;
+    align-items:center!important;justify-content:center!important;
+    white-space:normal!important;text-align:center!important;
+    scroll-snap-align:start!important;
+  }
+  #toolSheetBody #filmPanel .grid button.active,
+  #toolSheetBody #effectsPanel .grid button.active{
+    outline:2px solid var(--gold)!important;
+    background:var(--gold)!important;color:#fff!important;
+  }
+  #toolSheetBody #effectsPanel label{margin:3px 0 0!important;font-size:10px!important}
+  #toolSheetBody #effectsPanel input[type=range]{min-height:18px!important;height:22px!important}
+  #toolSheetBody #filmPanel>p,#toolSheetBody #effectsPanel>p{margin:3px 0 5px!important;font-size:10px!important}
+}
+@media(min-width:760px){
+  #toolSheetBody #filmPanel .grid,#toolSheetBody #effectsPanel .grid{
+    display:flex!important;flex-flow:row nowrap!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+    gap:10px!important;padding:8px 3px 12px!important;
+    scroll-snap-type:x mandatory!important;
+  }
+  #toolSheetBody #filmPanel .grid button,#toolSheetBody #effectsPanel .grid button{
+    flex:0 0 132px!important;min-width:132px!important;
+    white-space:normal!important;scroll-snap-align:start!important;
+  }
+}
+</style><style id="new-home-dashboard">
+/* FotoStudio Pro+ redesigned home dashboard */
+body:not(.editor-mode){background:#f4f7fc!important;color:#172743!important;padding:0!important;overflow-x:hidden}
+body:not(.editor-mode)>header,body:not(.editor-mode)>.wrap,body:not(.editor-mode)>#editorDock{display:none!important}
+#homeScreen{min-height:100dvh;padding:calc(12px + env(safe-area-inset-top)) 0 calc(82px + env(safe-area-inset-bottom));background:linear-gradient(145deg,#f6f9ff,#edf3ff 60%,#f8fbff);color:#172743;font-family:system-ui,-apple-system,sans-serif}
+.homeHeader{position:relative!important;top:auto!important;display:flex!important;align-items:center;justify-content:space-between;background:transparent!important;border:0!important;padding:8px 18px 18px!important;box-shadow:none!important}
+.brandLockup{display:flex;align-items:center;gap:11px}.brandPencil{width:45px;height:45px;border-radius:14px;background:#e4efff;display:grid;place-items:center}.brandPencil svg{width:28px;height:28px;fill:none;stroke:#1769e8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.brandLockup strong{font-size:20px;letter-spacing:-.7px}.brandLockup em{font-style:normal;color:#1769e8}.brandLockup small,.sectionHeading small,.featureCard small,.homeTip small,.subPageHead small{display:block;color:#71809a;font-size:11px;margin-top:2px}
+.homeHeadActions{display:flex;gap:7px}.homeHeadActions button{width:38px;height:38px;border:0;border-radius:12px;background:#fff;color:#233b60;font-size:21px;box-shadow:0 4px 14px #31578b12}
+.homeMain{max-width:760px;margin:auto;padding:0 17px}.heroCard{min-height:210px;border-radius:25px;position:relative;overflow:hidden;background:linear-gradient(115deg,#245fc7,#3289ed 58%,#9bc9ff);box-shadow:0 12px 25px #3479d526;color:white;padding:23px 20px;display:flex;align-items:center}
+.heroCopy{position:relative;z-index:2;max-width:65%}.heroEyebrow{font-size:9px;font-weight:800;letter-spacing:1.5px;opacity:.82}.heroCopy h2{font-size:27px;line-height:1.12;letter-spacing:-.8px;margin:10px 0}.heroCopy p{font-size:12px;line-height:1.45;max-width:220px;color:#e5f1ff;margin:0 0 16px}.heroButton{border:0!important;border-radius:30px!important;background:#fff!important;color:#1559bd!important;padding:11px 18px!important;font-weight:800!important;box-shadow:0 4px 12px #164d9d22}.heroButton span{font-size:20px;margin-left:8px;vertical-align:-1px}
+.heroArtwork{position:absolute;right:12px;top:25px;width:42%;height:80%;display:grid;place-items:center;transform:rotate(7deg)}.photoFrame{position:absolute;width:145px;height:155px;max-width:100%;border:7px solid #fff;border-radius:17px;background:linear-gradient(#b9e1ff 0 53%,#e6f4ff 53%);box-shadow:0 12px 22px #123c7a38;overflow:hidden}.backFrame{transform:translate(14px,-12px) rotate(8deg);opacity:.55}.sun{position:absolute;right:22px;top:20px;width:23px;height:23px;background:#ffca63;border-radius:50%}.mountain{position:absolute;bottom:-20px;width:115px;height:90px;background:#4e85d8;transform:rotate(45deg);border-radius:12px}.m1{left:3px}.m2{right:-28px;bottom:-29px;background:#315db7}
+.sectionHeading{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 12px}.sectionHeading strong{font-size:16px}.sectionDot{width:30px;height:30px;border-radius:10px;background:#e4efff;color:#2876e7;display:grid;place-items:center}
+.featureGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.featureCard{min-width:0;min-height:112px;border:1px solid #e2eaf7!important;border-radius:19px!important;background:#fff!important;color:#1e3151!important;box-shadow:0 5px 16px #294b7810;padding:12px 6px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;white-space:normal!important}.featureCard .featureIcon{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;font-size:24px;font-weight:700}.featureCard strong{font-size:12px}.featureCard small{font-size:9px;margin:0}.featureCard.crop .featureIcon{background:#e4efff;color:#1769e8}.featureCard.effects .featureIcon{background:#eee8ff;color:#7047d5}.featureCard.filters .featureIcon{background:#e1f7ed;color:#16845d}.featureCard.adjust .featureIcon{background:#fff0df;color:#cf7419}.featureCard.film .featureIcon{background:#def5fb;color:#187d96}.featureCard.export .featureIcon{background:#eee9ff;color:#6551bb}
+.homeTip{margin:17px 1px 0;padding:13px 14px;border-radius:16px;background:#eaf2ff;display:flex;gap:11px;align-items:center;color:#285b9f}.homeTip>span{font-size:20px}.homeTip strong{font-size:11px}.homeTip small{font-size:10px;color:#6680a4}
+.homeNav{position:fixed;z-index:110;bottom:0;left:0;right:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);background:#ffffffed;backdrop-filter:blur(18px);border-top:1px solid #e5ecf7;box-shadow:0 -5px 20px #294b780c}.homeNav button{border:0!important;background:transparent!important;color:#7888a1!important;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;padding:5px!important}.homeNav button span{font-size:21px;line-height:23px}.homeNav button.selected{color:#1769e8!important;font-weight:800}
+.homeSubPage{position:fixed;inset:0;z-index:120;background:#f5f8fe;padding:calc(16px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));overflow:auto}.subPageHead{display:flex;align-items:center;gap:12px;margin-bottom:20px}.subPageHead button{width:38px;height:38px;border:0;border-radius:12px;background:#e4efff;color:#1769e8;font-size:25px}.subPageHead strong{font-size:18px}.historyList{display:grid;gap:9px}.historyItem{padding:13px 14px;border:1px solid #e1eaf7;border-radius:15px;background:#fff;display:flex;justify-content:space-between;align-items:center}.historyItem strong{font-size:12px}.historyItem small{display:block;color:#8190a7;font-size:10px;margin-top:3px}.historyEmpty{padding:30px 20px;text-align:center;background:#fff;border:1px dashed #cbd9ed;border-radius:18px;color:#71809a;font-size:12px;line-height:1.6}
+body.editor-mode #homeScreen{display:none!important}
+@media(max-width:390px){.heroCard{min-height:195px;padding:18px 16px}.heroCopy h2{font-size:23px}.heroArtwork{right:4px;width:40%}.photoFrame{width:125px;height:138px}.featureGrid{gap:8px}.featureCard{min-height:104px}.featureCard strong{font-size:11px}}
 </style></head><body>
+<section id="homeScreen" aria-label="Beranda FotoStudio">
+ <header class="homeHeader">
+  <div class="brandLockup"><span class="brandPencil" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 16.8-.8 4 4-.8L20 7.2 16.8 4 4 16.8Z"/><path d="m14.9 5.9 3.2 3.2M3.2 20.8l4-4"/></svg></span><div><strong>FotoStudio <em>Pro+</em></strong><small>Edit · Enhance · Create</small></div></div>
+  <div class="homeHeadActions"><button id="homeSettings" aria-label="Pengaturan">⚙</button><button id="homeMenu" aria-label="Menu">⋮</button></div>
+ </header>
+ <main class="homeMain">
+  <section class="heroCard"><div class="heroCopy"><span class="heroEyebrow">CREATIVE PHOTO STUDIO</span><h2>Edit Foto<br>Dengan Mudah</h2><p>Buat hasil terbaik dengan fitur lengkap dan intuitif.</p><button id="startEditing" class="heroButton">Mulai Edit <span>›</span></button></div><div class="heroArtwork" aria-hidden="true"><div class="photoFrame"><div class="sun"></div><div class="mountain m1"></div><div class="mountain m2"></div></div><div class="photoFrame backFrame"></div></div></section>
+  <div class="sectionHeading"><div><strong>Tools Kreatif</strong><small>Pilih alat untuk mulai berkarya</small></div><span class="sectionDot">✦</span></div>
+  <section class="featureGrid">
+   <button class="featureCard crop" data-home-tool="detail"><span class="featureIcon">⌗</span><strong>Crop</strong><small>Atur komposisi</small></button>
+   <button class="featureCard effects" data-home-tool="effects"><span class="featureIcon">✧</span><strong>Efek</strong><small>Sentuhan kreatif</small></button>
+   <button class="featureCard filters" data-home-tool="color"><span class="featureIcon">◉</span><strong>Filter</strong><small>Warna & gaya</small></button>
+   <button class="featureCard adjust" data-home-tool="light"><span class="featureIcon">☷</span><strong>Penyesuaian</strong><small>Cahaya & warna</small></button>
+   <button class="featureCard film" data-home-tool="film"><span class="featureIcon">▤</span><strong>Film Simulation</strong><small>Nuansa film</small></button>
+   <button class="featureCard export" data-home-tool="more"><span class="featureIcon">↥</span><strong>Simpan</strong><small>Ekspor hasil foto</small></button>
+  </section>
+  <div class="homeTip"><span>✦</span><div><strong>Ruang kreatifmu</strong><small>Semua perubahan tetap bisa diatur dan dibatalkan lewat Undo & Redo.</small></div></div>
+ </main>
+ <nav class="homeNav" aria-label="Navigasi utama"><button class="selected" data-home-page="home"><span>⌂</span>Beranda</button><button data-home-page="history"><span>◷</span>Riwayat</button><button data-home-page="gallery"><span>▧</span>Galeri</button></nav>
+ <section id="historyPage" class="homeSubPage" hidden><div class="subPageHead"><button data-back-home>‹</button><div><strong>Riwayat Edit</strong><small>Aktivitas terbaru di FotoStudio</small></div></div><div id="historyList" class="historyList"></div></section>
+</section><div id="previewNoticeBar">MODE PREVIEW · Coba fitur di sini — perubahan tidak membuat APK otomatis.</div>
 <header><div><h1>FotoStudio <span style="color:var(--gold)">PRO+</span></h1><small>Creative photo workstation · v2</small></div><button id="topMenuButton" type="button" aria-label="Pengaturan">⋮</button></header>
 <div class="wrap">
 <div class="stage" id="stage"><div class="empty" id="empty">Pilih foto untuk mulai berkarya</div><canvas id="canvas" hidden></canvas></div>
@@ -325,7 +463,8 @@ body.editor-panel-open .wrap{padding-bottom:10px!important}
 </nav>
 
 <script>
-const $=id=>document.getElementById(id),cv=$('canvas'),ctx=cv.getContext('2d',{willReadFrequently:true});let base=null,originalBase=null,layers=[],selected=-1,drawMode=false,drawing=false,last=null,rotation=0,flipped=false,lut=null,history=[],future=[],brushMode='off',straightAngle=0;
+const $=id=>document.getElementById(id),cv=$('canvas'),ctx=cv.getContext('2d',{willReadFrequently:true});let originalBase=null;
+let base=null,layers=[],selected=-1,drawMode=false,drawing=false,last=null,rotation=0,flipped=false,lut=null,history=[],future=[],brushMode='off',straightAngle=0;
 const tone={black:0,shadows:0,mid:0,highlights:0,white:0};
 const hslMix={red:0,orange:0,yellow:0,green:0,aqua:0,blue:0,purple:0,magenta:0};
 const hslHue={red:0,orange:0,yellow:0,green:0,aqua:0,blue:0,purple:0,magenta:0};
@@ -417,6 +556,7 @@ function saveAdvancedData(data,type){if(!data.startsWith(type)){alert('Format '+
 const ranges=[['exposure','Exposure',-100,100],['contrast','Contrast',40,180],['saturation','Saturation',0,200],['temperature','Temperature',-100,100],['highlights','Highlights',-100,100],['shadows','Shadows',-100,100],['vignette','Vignette',0,100],['grain','Grain',0,50],['blur','Soft focus',0,10]];
 ranges.forEach(([k,n,min,max])=>{let l=document.createElement('label');l.innerHTML='<span>'+n+'</span><span id="val-'+k+'">'+adj[k]+'</span>';let r=document.createElement('input');r.type='range';r.min=min;r.max=max;r.value=adj[k];r.oninput=()=>{adj[k]=+r.value;$('val-'+k).textContent=r.value;render()};$('controls').append(l,r)});
 Object.keys(looks).forEach(n=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>{preset=n;document.querySelectorAll('#presets button').forEach(x=>x.classList.toggle('active',x===b));render()};if(n===preset)b.classList.add('active');$('presets').append(b)});
+// Stage 3A: full editor-state snapshots for reliable Undo/Redo and control restoration.
 function captureState(){
  return {base,canvasWidth:cv.width,canvasHeight:cv.height,layers:layers.map(o=>({...o,points:o.points?o.points.map(p=>({...p})):o.points})),selected,
   adj:{...adj},preset,rotation,flipped,detail:{...detail},tone:{...tone},hslMix:{...hslMix},hslHue:{...hslHue},hslLum:{...hslLum},
@@ -518,7 +658,7 @@ function openEffects(){$('effectsPanel').hidden=false;$('effectsPanel').scrollIn
 function closeEffects(){$('effectsPanel').hidden=true}
 function bindFxSlider(id,key,suffix){$(id).oninput=function(){fx[key]=+this.value;$(id+'Value').textContent=this.value+suffix;render()}}
 bindFxSlider('fxIntensity','intensity','');bindFxSlider('fxDirection','direction','°');bindFxSlider('fxSize','size','');bindFxSlider('fxBlend','blend','');
-function resetEffect(){fx={intensity:55,direction:0,size:50,blend:70};[['fxIntensity','intensity',''],['fxDirection','direction','°'],['fxSize','size',''],['fxBlend','blend','']].forEach(function(a){$(a[0]).value=fx[a[1]];$(a[0]+'Value').textContent=fx[a[1]]+a[2]});render()}
+function resetEffect(record=true){if(record)snapshot();fx={intensity:55,direction:0,size:50,blend:70};[['fxIntensity','intensity',''],['fxDirection','direction','°'],['fxSize','size',''],['fxBlend','blend','']].forEach(function(a){$(a[0]).value=fx[a[1]];$(a[0]+'Value').textContent=fx[a[1]]+a[2]});render()}
 function clearEffect(){activeEffect='none';document.querySelectorAll('#effectChoices button').forEach(function(b){b.classList.toggle('active',b.textContent==='OFF')});render()}
 function drawEffects(){
 if(!base||activeEffect==='none'||fx.intensity===0||fx.blend===0)return;
@@ -559,6 +699,7 @@ function saveUserPreset(){let name=prompt('Nama preset baru:','My Look');if(!nam
 function loadUserPreset(){let name=$('userPresetList').value,items=userPresets(),p=items[name];if(!p)return alert('Pilih preset tersimpan');snapshot();preset=p.preset||'PROVIA';filterStrength=p.filterStrength??100;Object.assign(adj,p.adj||{});Object.assign(tone,p.tone||{});Object.assign(hslMix,p.hslMix||{});Object.assign(hslHue,p.hslHue||{});Object.assign(hslLum,p.hslLum||{});Object.keys(curves).forEach(ch=>Object.assign(curves[ch],p.curves?.[ch]||{}));Object.assign(grade,p.grade||{});Object.assign(detail,p.detail||{});$('filterStrength').value=filterStrength;$('filterStrengthValue').textContent=filterStrength+'%';$('userPresetStatus').textContent='Preset "'+name+'" dimuat. Slider akan mengikuti nilai preset setelah dibuka ulang panel.';render()}
 function deleteUserPreset(){let name=$('userPresetList').value;if(!name)return alert('Pilih preset yang ingin dihapus');let items=userPresets();delete items[name];localStorage.setItem('fotostudio_user_presets',JSON.stringify(items));refreshUserPresets();$('userPresetStatus').textContent='Preset "'+name+'" dihapus.'}
 refreshUserPresets();
+let renderTimer=null;function render(){if(!base)return;if(renderTimer)clearTimeout(renderTimer);renderTimer=setTimeout(()=>{renderTimer=null;renderNow()},40)}
 function renderNow(){if(!base)return;ctx.save();ctx.clearRect(0,0,cv.width,cv.height);ctx.filter='none';ctx.save();ctx.translate(cv.width/2,cv.height/2);ctx.rotate(straightAngle*Math.PI/180);ctx.transform(1,perspectiveY/100,perspectiveX/100,1,0,0);ctx.drawImage(base,-cv.width/2,-cv.height/2,cv.width,cv.height);ctx.restore();if(filterStrength>0){let fc=document.createElement('canvas');fc.width=cv.width;fc.height=cv.height;let fxctx=fc.getContext('2d');fxctx.filter=looks[preset]||'none';fxctx.drawImage(base,0,0,cv.width,cv.height);ctx.save();ctx.globalAlpha=filterStrength/100;ctx.drawImage(fc,0,0);ctx.restore()}let adjusted=document.createElement('canvas');adjusted.width=cv.width;adjusted.height=cv.height;let adjctx=adjusted.getContext('2d');adjctx.filter='brightness('+(1+adj.exposure/100)+') contrast('+(adj.contrast/100)+') saturate('+(adj.saturation/100)+') sepia('+(Math.max(0,adj.temperature)/450)+') hue-rotate('+(-adj.temperature*.35)+'deg) blur('+adj.blur+'px)';adjctx.drawImage(cv,0,0);ctx.filter='none';ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(adjusted,0,0);
 if(adj.highlights||adj.shadows){let d=ctx.getImageData(0,0,cv.width,cv.height),a=d.data;for(let i=0;i<a.length;i+=4){let lum=(a[i]+a[i+1]+a[i+2])/3/255;let h=adj.highlights/100*Math.max(0,(lum-.5)*2),s=adj.shadows/100*Math.max(0,(.5-lum)*2);let v=(h+s)*55;for(let c=0;c<3;c++)a[i+c]=Math.max(0,Math.min(255,a[i+c]+v))}ctx.putImageData(d,0,0)}
 if(lut)applyLut(ctx);
@@ -570,10 +711,6 @@ if(adj.vignette){let g=ctx.createRadialGradient(cv.width/2,cv.height/2,Math.min(
 if(adj.grain){let d=ctx.getImageData(0,0,cv.width,cv.height),a=d.data;for(let i=0;i<a.length;i+=4){let n=(Math.random()-.5)*adj.grain*2;for(let c=0;c<3;c++)a[i+c]=Math.max(0,Math.min(255,a[i+c]+n))}ctx.putImageData(d,0,0)}
 drawEffects();
 layers.forEach((o,i)=>{ctx.save();ctx.globalAlpha=o.opacity??1;ctx.globalCompositeOperation=o.blend||'source-over';if(o.type==='image')ctx.drawImage(o.img,o.x,o.y,o.w,o.h);if(o.type==='text'){ctx.font=o.font||'bold 64px sans-serif';ctx.fillStyle=o.color||'#fff';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=3;ctx.strokeText(o.text,o.x,o.y);ctx.fillText(o.text,o.x,o.y)}if(o.type==='sticker'){ctx.font=o.font||'80px sans-serif';ctx.fillText(o.text,o.x,o.y)}if(o.type==='draw'){if(o.mode==='clone'&&o.source){ctx.beginPath();o.points.forEach((p,j)=>j?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=o.size;ctx.strokeStyle='#fff';ctx.stroke();ctx.clip();ctx.drawImage(base,o.points[0].x-o.source.x,o.points[0].y-o.source.y,cv.width,cv.height);ctx.restore();return}if(o.mode==='erase')ctx.globalCompositeOperation='destination-out';else if(o.mode==='dodge'){ctx.globalCompositeOperation='soft-light';ctx.strokeStyle='#ffffff'}else if(o.mode==='burn'){ctx.globalCompositeOperation='multiply';ctx.strokeStyle='#555555'}ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=o.color;ctx.lineWidth=o.size;ctx.beginPath();o.points.forEach((p,j)=>j?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke()}ctx.restore()});ctx.restore()}
-// Coalesce rapid slider events into one render per display frame.
-let pendingRenderFrame=0;
-function render(){if(pendingRenderFrame)cancelAnimationFrame(pendingRenderFrame);pendingRenderFrame=requestAnimationFrame(()=>{pendingRenderFrame=0;renderNow()})}
-function renderImmediate(){if(pendingRenderFrame){cancelAnimationFrame(pendingRenderFrame);pendingRenderFrame=0}renderNow()}
 function renderLayers(){$('layers').innerHTML='';layers.forEach((o,i)=>{let d=document.createElement('div');d.className='layer'+(i===selected?' sel':'');let name=o.type==='text'?o.text:o.type==='sticker'?o.text:o.type==='image'?'Image layer':'Brush stroke';d.innerHTML='<span>'+name+'</span><span class="pill">Layer '+(i+1)+'</span>';d.onclick=()=>{selected=i;$('opacity').value=(o.opacity??1)*100;$('layerBlend').value=o.blend||'source-over';renderLayers()};$('layers').append(d)})}
 function addText(){if(!base)return alert('Pilih foto dulu');let t=prompt('Teks yang ingin ditambahkan:','FotoStudio');if(!t)return;snapshot();layers.push({type:'text',text:t,x:cv.width*.1,y:cv.height*.2,color:'#ffffff',font:'bold '+Math.max(28,cv.width*.07)+'px sans-serif',opacity:1});selected=layers.length-1;renderLayers();render()}
 function addSticker(){if(!base)return alert('Pilih foto dulu');let t=prompt('Masukkan emoji/stiker:','✨');if(!t)return;snapshot();layers.push({type:'sticker',text:t,x:cv.width*.5,y:cv.height*.5,font:Math.max(50,cv.width*.12)+'px sans-serif',opacity:1});selected=layers.length-1;renderLayers();render()}
@@ -589,32 +726,33 @@ function rotate(){if(!base)return;snapshot();let old=cv.width;cv.width=cv.height
 function flip(){if(!base)return;snapshot();flipped=!flipped;let c=document.createElement('canvas');c.width=base.width;c.height=base.height;let x=c.getContext('2d');x.translate(c.width,0);x.scale(-1,1);x.drawImage(base,0,0);let im=new Image();im.onload=()=>{base=im;render()};im.src=c.toDataURL()}
 function cropRatio(rw,rh){if(!base)return alert("Pilih foto dulu");snapshot();var target=rw/rh,sw=cv.width,sh=cv.height,sx=0,sy=0,cw=sw,ch=sh;if(sw/sh>target){cw=sh*target;sx=(sw-cw)/2}else{ch=sw/target;sy=(sh-ch)/2}var out=document.createElement("canvas");out.width=Math.round(cw);out.height=Math.round(ch);out.getContext("2d").drawImage(base,sx,sy,cw,ch,0,0,out.width,out.height);var im=new Image();im.onload=function(){base=im;cv.width=out.width;cv.height=out.height;layers=layers.map(function(o){return Object.assign({},o,{x:o.x-sx,y:o.y-sy})});renderLayers();render()};im.src=out.toDataURL("image/png")}
 function cropSquare(){if(!base)return;snapshot();let s=Math.min(cv.width,cv.height),x=(cv.width-s)/2,y=(cv.height-s)/2,c=document.createElement('canvas');c.width=s;c.height=s;c.getContext('2d').drawImage(base,x,y,s,s,0,0,s,s);let im=new Image();im.onload=()=>{base=im;cv.width=s;cv.height=s;layers=layers.map(o=>({...o,x:o.x-x,y:o.y-y}));renderLayers();render()};im.src=c.toDataURL()}
-function resetAdjust(){
+function resetAdjust(record=true){
+  if(record)snapshot();
   const defaults={exposure:0,contrast:100,saturation:100,temperature:0,highlights:0,shadows:0,vignette:0,grain:0,blur:0};
   Object.keys(detail).forEach(k=>detail[k]=0);Object.keys(tone).forEach(k=>tone[k]=0);Object.keys(hslMix).forEach(k=>hslMix[k]=0);Object.keys(hslHue).forEach(k=>hslHue[k]=0);Object.keys(hslLum).forEach(k=>hslLum[k]=0);Object.keys(curves).forEach(ch=>Object.keys(curves[ch]).forEach(k=>curves[ch][k]=0));$('toneControls').querySelectorAll('input').forEach(r=>r.value=0);$('hslControls').querySelectorAll('input').forEach(r=>r.value=0);$('curveControls').querySelectorAll('input').forEach(r=>r.value=0);
   Object.assign(grade,{vibrance:0,tint:0,shadowHue:220,shadowAmount:0,highlightHue:38,highlightAmount:0,red:0,green:0,blue:0});$('gradeControls').querySelectorAll('input').forEach((r,i)=>{r.value=grade[Object.keys(grade)[i]];$('grade-'+Object.keys(grade)[i]).textContent=r.value});$('detailControls').querySelectorAll('input').forEach((r,i)=>{r.value=0;$('detail-'+Object.keys(detail)[i]).textContent='0'});
   Object.keys(defaults).forEach(k=>adj[k]=defaults[k]);
   preset='PROVIA';
+  filterStrength=100;activeEffect='none';resetEffect(false);clearEffect();
   lut=null;
   $('lutStatus').textContent='Belum ada LUT dimuat.';
-  sync();
+  sync();syncAllControls();
   $('stage').setAttribute('data-reset','color');
 }
 function resetAllEdits(){
   if(!base)return alert('Pilih foto dulu');
   if(window.getFotoStudioPreference&&window.getFotoStudioPreference('confirmReset')&&!confirm('Reset semua edit dan layer? Foto asli tidak akan dihapus.'))return;
-  layers=[];
-  selected=-1;
-  resetAdjust();
-  renderLayers();
-  render();
-  alert('Semua edit, preset, LUT, dan layer sudah direset. Foto asli tetap aman.');
+  snapshot();
+  if(originalBase){base=originalBase;cv.width=base.naturalWidth||base.width;cv.height=base.naturalHeight||base.height}
+  layers=[];selected=-1;rotation=0;flipped=false;
+  resetAdjust(false);resetPerspective();resetEffect(false);clearEffect();
+  compareMode=false;drawMode=false;setBrushMode('off');
+  renderLayers();syncAllControls();render();
+  alert('Semua edit dan layer direset. Foto utama dikembalikan ke kondisi saat pertama diimpor.');
 }
-function runBatchExport(){let files=Array.from($('batchFiles').files||[]);if(!files.length)return alert('Pilih beberapa foto terlebih dahulu');if(!['image/jpeg','image/png','image/webp'].includes($('exportFormat').value))return alert('Batch export saat ini mendukung JPEG, PNG, dan WebP. Untuk TIFF/GIF/HEIC gunakan ekspor satu foto.');let original={base, w:cv.width,h:cv.height,layers,selected};let done=0,failed=0;$('batchStatus').textContent='Memproses 0/'+files.length;function next(i){if(i>=files.length){base=original.base;cv.width=original.w;cv.height=original.h;layers=original.layers;selected=original.selected;renderLayers();render();$('batchStatus').textContent='Selesai: '+done+' berhasil, '+failed+' gagal.';return}let im=new Image();im.onload=()=>{base=im;cv.width=im.width;cv.height=im.height;layers=[];selected=-1;renderImmediate();try{let type=$('exportFormat').value,data;if(type==='image/tiff'||type==='image/gif'||type==='image/heic'){data=cv.toDataURL('image/png')}else data=cv.toDataURL(type,type==='image/jpeg'||type==='image/webp'?Number($('exportQuality').value)/100:undefined);let ext=type==='image/png'?'png':type==='image/webp'?'webp':type==='image/jpeg'?'jpg':'png',name='FotoStudio-Batch-'+(i+1)+'-'+Date.now()+'.'+ext;if(window.Android)Android.saveImage(data,name);else{let a=document.createElement('a');a.href=data;a.download=name;a.click()}done++}catch(e){failed++}$('batchStatus').textContent='Memproses '+(i+1)+'/'+files.length;setTimeout(()=>next(i+1),80)};im.onerror=()=>{failed++;next(i+1)};im.src=URL.createObjectURL(files[i])}next(0)}
-function save(type){if(!base)return alert('Pilih foto dulu');if(window.Android&&Android.saveProcessedImageAsync&&['image/jpeg','image/png','image/webp'].includes(type)){const nativeParams={exposure:adj.exposure,contrast:adj.contrast-100,saturation:adj.saturation-100,temperature:adj.temperature,tint:grade.tint,highlights:adj.highlights,shadows:adj.shadows,vignette:adj.vignette,grain:adj.grain,sharpness:detail.sharpness};const oldAdj={...adj},oldSharp=detail.sharpness,oldTint=grade.tint;try{adj.exposure=0;adj.contrast=100;adj.saturation=100;adj.temperature=0;grade.tint=0;adj.highlights=0;adj.shadows=0;adj.vignette=0;adj.grain=0;detail.sharpness=0;renderImmediate();const data=cv.toDataURL(type,type==='image/jpeg'?.94:undefined),ext=type==='image/png'?'.png':type==='image/webp'?'.webp':'.jpg',name=window.fotostudioFileName?window.fotostudioFileName(ext):'FotoStudio-'+Date.now()+ext,requestId='native-'+Date.now()+'-'+Math.random().toString(36).slice(2);Android.saveProcessedImageAsync(data,name,JSON.stringify(nativeParams),requestId);$('exportStatus')&&($('exportStatus').textContent='Mesin native sedang memproses foto…')}catch(e){alert('Ekspor native gagal: '+e.message)}finally{Object.assign(adj,oldAdj);detail.sharpness=oldSharp;grade.tint=oldTint;sync();render()}return}renderImmediate();let data=cv.toDataURL(type,type==='image/jpeg'?.94:undefined),ext=type==='image/png'?'.png':type==='image/webp'?'.webp':'.jpg',name=window.fotostudioFileName?window.fotostudioFileName(ext):'FotoStudio-'+Date.now()+ext;if(window.Android)Android.saveImage(data,name);else{let a=document.createElement('a');a.href=data;a.download=name;a.click()}}
-
-window.onNativeExportResult=function(requestId,ok,message){if(!ok){alert(message||'Ekspor native gagal.')}else{const status=document.getElementById('exportStatus');if(status)status.textContent='Ekspor selesai.';}};
-$('lutFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let size=0,vals=[];rd.result.split(/\r?\n/).forEach(line=>{line=line.trim();if(!line||line[0]==='#')return;let p=line.split(/\s+/);if(p[0]==='LUT_3D_SIZE')size=+p[1];else if(p.length===3&&p.every(v=>!isNaN(+v)))vals.push(p.map(Number))});if(size<2||vals.length!==size**3)throw Error('Ukuran LUT tidak valid');lut={size,vals};$('lutStatus').textContent='LUT aktif: '+f.name+' ('+size+'³)';render()}catch(err){alert('File .cube tidak valid: '+err.message)}};rd.readAsText(f)};
+function runBatchExport(){let files=Array.from($('batchFiles').files||[]);if(!files.length)return alert('Pilih beberapa foto terlebih dahulu');if(!['image/jpeg','image/png','image/webp'].includes($('exportFormat').value))return alert('Batch export saat ini mendukung JPEG, PNG, dan WebP. Untuk TIFF/GIF/HEIC gunakan ekspor satu foto.');let original={base, w:cv.width,h:cv.height,layers,selected};let done=0,failed=0;$('batchStatus').textContent='Memproses 0/'+files.length;function next(i){if(i>=files.length){base=original.base;cv.width=original.w;cv.height=original.h;layers=original.layers;selected=original.selected;renderLayers();render();$('batchStatus').textContent='Selesai: '+done+' berhasil, '+failed+' gagal.';return}let im=new Image();im.onload=()=>{base=im;cv.width=im.width;cv.height=im.height;layers=[];selected=-1;render();try{let type=$('exportFormat').value,data;if(type==='image/tiff'||type==='image/gif'||type==='image/heic'){data=cv.toDataURL('image/png')}else data=cv.toDataURL(type,type==='image/jpeg'||type==='image/webp'?Number($('exportQuality').value)/100:undefined);let ext=type==='image/png'?'png':type==='image/webp'?'webp':type==='image/jpeg'?'jpg':'png',name='FotoStudio-Batch-'+(i+1)+'-'+Date.now()+'.'+ext;if(window.Android)Android.saveImage(data,name);else{let a=document.createElement('a');a.href=data;a.download=name;a.click()}done++}catch(e){failed++}$('batchStatus').textContent='Memproses '+(i+1)+'/'+files.length;setTimeout(()=>next(i+1),80)};im.onerror=()=>{failed++;next(i+1)};im.src=URL.createObjectURL(files[i])}next(0)}
+function save(type){if(!base)return alert('Pilih foto dulu');if(renderTimer){clearTimeout(renderTimer);renderTimer=null}renderNow();let data=cv.toDataURL(type,type==='image/jpeg'?.94:undefined),ext=type==='image/png'?'.png':type==='image/webp'?'.webp':'.jpg',name=window.fotostudioFileName?window.fotostudioFileName(ext):'FotoStudio-'+Date.now()+ext;if(window.Android)Android.saveImage(data,name);else{let a=document.createElement('a');a.href=data;a.download=name;a.click()}}
+$('lutFile').onchange=e=>{let f=e.target.files[0];if(!f)return;snapshot();let rd=new FileReader();rd.onload=()=>{try{let size=0,vals=[];rd.result.split(/\r?\n/).forEach(line=>{line=line.trim();if(!line||line[0]==='#')return;let p=line.split(/\s+/);if(p[0]==='LUT_3D_SIZE')size=+p[1];else if(p.length===3&&p.every(v=>!isNaN(+v)))vals.push(p.map(Number))});if(size<2||vals.length!==size**3)throw Error('Ukuran LUT tidak valid');lut={size,vals};$('lutStatus').textContent='LUT aktif: '+f.name+' ('+size+'³)';render()}catch(err){alert('File .cube tidak valid: '+err.message)}};rd.readAsText(f)};
 function applyColorGrade(){var g=grade;if(!Object.values(g).some(v=>v!==0&&v!==220&&v!==38))return;var w=cv.width,h=cv.height,d=ctx.getImageData(0,0,w,h),a=d.data;for(var i=0;i<a.length;i+=4){var r=a[i],gg=a[i+1],b=a[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),sat=mx?((mx-mn)/mx):0,lum=(r+gg+b)/765,vf=1+(g.vibrance/100)*(1-sat);r+=(r-128)*(vf-1);gg+=(gg-128)*(vf-1);b+=(b-128)*(vf-1);var tint=g.tint/100*22;r+=tint;gg-=tint;b+=tint*.35;r+=g.red*.55;gg+=g.green*.55;b+=g.blue*.55;var sh=Math.max(0,1-lum*2)*g.shadowAmount/100,hi=Math.max(0,(lum-.5)*2)*g.highlightAmount/100;if(sh){var sc=hslRgb(g.shadowHue,0.55,0.42);r=r*(1-sh)+sc[0]*sh;gg=gg*(1-sh)+sc[1]*sh;b=b*(1-sh)+sc[2]*sh}if(hi){var hc=hslRgb(g.highlightHue,0.55,0.65);r=r*(1-hi)+hc[0]*hi;gg=gg*(1-hi)+hc[1]*hi;b=b*(1-hi)+hc[2]*hi}a[i]=Math.max(0,Math.min(255,r));a[i+1]=Math.max(0,Math.min(255,gg));a[i+2]=Math.max(0,Math.min(255,b))}ctx.putImageData(d,0,0)}
 function hslRgb(h,s,l){h=((h%360)+360)%360/360;var q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;function f(t){if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<.5)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p}return [f(h+1/3)*255,f(h)*255,f(h-1/3)*255]}
 function applyDetail(){var sh=detail.sharpness/100,cl=detail.clarity/100,dh=detail.dehaze/100,fd=detail.fade/100;if(!sh&&!cl&&!dh&&!fd)return;var w=cv.width,h=cv.height,d=ctx.getImageData(0,0,w,h),src=d.data,out=new Uint8ClampedArray(src),idx;for(var y=1;y<h-1;y++){for(var x=1;x<w-1;x++){idx=(y*w+x)*4;for(var ch=0;ch<3;ch++){var v=src[idx+ch];if(sh||cl){var sum=src[idx-w*4+ch]+src[idx+w*4+ch]+src[idx-4+ch]+src[idx+4+ch];var blur=sum/4;v+=(v-blur)*(sh*.9+cl*.55)}if(dh){v=(v-128)*(1+dh*.42)+128+dh*5}if(fd)v=v*(1-fd*.22)+128*(fd*.22);out[idx+ch]=Math.max(0,Math.min(255,v))}}}d.data.set(out);ctx.putImageData(d,0,0)}
@@ -627,17 +765,51 @@ function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
  if(bars[0]){bars[0].querySelectorAll('button').forEach(x=>x.hidden=true);bars[0].querySelectorAll('label.btn:not(.photoPicker)').forEach(x=>x.hidden=true)}
  if(bars[1])bars[1].hidden=true;
  const panels=[...wrap.querySelectorAll(':scope > .panel')];
+ panels.forEach(p=>{const h=p.querySelector(':scope > h2');if(h){const c=document.createElement('div');c.className='panelContent';[...p.childNodes].forEach(n=>{if(n!==h)c.appendChild(n)});p.replaceChildren(c);p.dataset.panelTitle=h.textContent.replace(/\s+/g,' ').trim().toUpperCase()}p.hidden=true});
+ // Keep a stable reference to every panel. Panels are parked outside the sheet
+ // between views; the sheet itself is never used as their storage.
+ const panels=[...wrap.querySelectorAll(':scope > .panel')];
  const panelHome=document.createElement('div');panelHome.id='toolPanelHome';panelHome.hidden=true;wrap.appendChild(panelHome);
- panels.forEach(p=>{const h=p.querySelector(':scope > h2');if(h){const c=document.createElement('div');c.className='panelContent';[...p.childNodes].forEach(n=>{if(n!==h)c.appendChild(n)});p.replaceChildren(c);p.dataset.panelTitle=h.textContent.replace(/\\s+/g,' ').trim().toUpperCase()}p.hidden=true;panelHome.appendChild(p)});
+ panels.forEach(p=>{
+  const h=p.querySelector(':scope > h2');
+  if(h){
+   const c=document.createElement('div');c.className='panelContent';
+   [...p.childNodes].forEach(n=>{if(n!==h)c.appendChild(n)});
+   p.replaceChildren(c);p.dataset.panelTitle=h.textContent.replace(/\\s+/g,' ').trim().toUpperCase();
+  }
+  p.hidden=true;panelHome.appendChild(p);
+ });
  const sheet=document.getElementById('toolSheet'),body=document.getElementById('toolSheetBody'),title=document.getElementById('toolSheetTitle'),dock=document.getElementById('editorDock');
  const groups={light:['LIGHT & COLOR','RGB CURVES & LOCAL LIGHT','TONE CURVE & HSL COLOR MIXER'],color:['ADVANCED COLOR GRADING','IMPORT 3D LUT (.CUBE)','PRESET MANAGER'],film:['FILM SIMULATION & SOCIAL LOOKS'],effects:['EFFECTS STUDIO'],detail:['PRO DETAIL & RETOUCH','PERSPECTIVE & LENS GEOMETRY','CROP & GEOMETRY'],layers:['LAYERS · OBJECTS','BRUSH & TEXT','PRO TRANSFORM & BRUSH'],more:['WORKFLOW','BATCH EXPORT','EXPORT CONTROL','PROJECT WORKSPACE']};
  const labels={light:'Light & Color',color:'Color Tools',film:'Film Simulation',effects:'Effects Studio',detail:'Detail & Crop',layers:'Layers & Brush',more:'More Tools'};
- function parkAllPanels(){panels.forEach(p=>{if(p.parentNode!==panelHome)panelHome.appendChild(p);p.hidden=true;p.style.removeProperty('display')});body.replaceChildren()}
- function close(){parkAllPanels();sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true');document.body.classList.remove('editor-panel-open');dock.querySelectorAll('button').forEach(x=>x.classList.remove('active'))}
- function openTab(tab,btn){parkAllPanels();title.textContent=labels[tab]||'Tools';const wanted=(groups[tab]||[]).map(x=>x.replace(/\\s+/g,' ').trim().toUpperCase());const chosen=(tab==='film'||tab==='effects')?panels.filter(p=>p.id===(tab==='film'?'filmPanel':'effectsPanel')):panels.filter(p=>wanted.includes(p.dataset.panelTitle));chosen.forEach(p=>{p.hidden=false;p.style.setProperty('display','block','important');body.appendChild(p)});if(!chosen.length)body.textContent='Kontrol untuk kategori ini belum tersedia.';sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');document.body.classList.add('editor-panel-open');body.scrollTop=0;const card=document.getElementById('toolSheetCard');if(card)card.scrollTop=0;dock.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===btn))}
+ function parkAllPanels(){
+  panels.forEach(p=>{if(p.parentNode!==panelHome)panelHome.appendChild(p);p.hidden=true;p.style.removeProperty('display')});
+  body.replaceChildren();
+ }
+ function close(){
+  parkAllPanels();
+  sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true');document.body.classList.remove('editor-panel-open');
+  dock.querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+ }
+ function openTab(tab,btn){
+  parkAllPanels();
+  title.textContent=labels[tab]||'Tools';
+  const wanted=(groups[tab]||[]).map(x=>x.replace(/\\s+/g,' ').trim().toUpperCase());
+  const chosen=(tab==='film'||tab==='effects')
+   ? panels.filter(p=>p.id===(tab==='film'?'filmPanel':'effectsPanel'))
+   : panels.filter(p=>wanted.includes(p.dataset.panelTitle));
+  chosen.forEach(p=>{p.hidden=false;p.style.setProperty('display','block','important');body.appendChild(p)});
+  if(!chosen.length)body.textContent='Kontrol untuk kategori ini belum tersedia.';
+  sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');document.body.classList.add('editor-panel-open');
+  body.scrollTop=0;const card=document.getElementById('toolSheetCard');if(card)card.scrollTop=0;
+  dock.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===btn));
+ }
  dock.addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;if(b.dataset.tab==='photo'){close();const input=document.getElementById('photoFile');try{input.click()}catch(err){console.error(err)}return}openTab(b.dataset.tab,b)});
- document.getElementById('sheetClose').addEventListener('click',close);sheet.addEventListener('click',e=>{if(e.target===sheet)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
- window.toggleFilmLooks=f=>f===false?close():openTab('film',dock.querySelector('[data-tab="film"]'));window.openEffects=()=>openTab('effects',dock.querySelector('[data-tab="effects"]'));window.closeEffects=close;
+ document.getElementById('sheetClose').addEventListener('click',close);
+ sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ window.toggleFilmLooks=f=>f===false?close():openTab('film',dock.querySelector('[data-tab="film"]'));
+ window.openEffects=()=>openTab('effects',dock.querySelector('[data-tab="effects"]'));window.closeEffects=close;
 })();
 
 // App appearance and preferences.
@@ -677,7 +849,7 @@ function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
   window.fotostudioAfterImport=()=>{if(prefs.compareOriginal){compareMode=true;ctx.save();ctx.clearRect(0,0,cv.width,cv.height);ctx.filter='none';ctx.drawImage(base,0,0,cv.width,cv.height);ctx.restore();$('stage').setAttribute('data-compare','before')}
    if(prefs.afterImport==='light'||prefs.afterImport==='film'){const b=document.querySelector('#editorDock [data-tab="'+(prefs.afterImport==='light'?'light':'film')+'"]');if(b)b.click()}
   };
-  const toolBody=document.getElementById('toolSheetBody');toolBody.addEventListener('click',e=>{if(!prefs.keepPanel&&e.target.closest('.grid button'))document.getElementById('sheetClose').click()});
+  const toolBody=document.getElementById('toolSheetBody');toolBody.addEventListener('click',e=>{if(e.target.closest('#presets button,#effectChoices button')){e.stopPropagation();/* Keep the selected rail open; never dismiss effects on selection. */}});
  window.applyExportPreferences=()=>{read();$p('exportFormat').value=prefs.exportFormat;$p('exportQuality').value=prefs.exportQuality;$p('exportQualityValue').textContent=prefs.exportQuality+'%';$p('exportWidth').value=prefs.exportWidth;};
  document.querySelectorAll('[data-settings-page]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-settings-page]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-settings-content]').forEach(x=>x.classList.toggle('active',x.dataset.settingsContent===b.dataset.settingsPage))}));
  $p('prefExportQuality').addEventListener('input',e=>$p('prefExportQualityValue').textContent=e.target.value+'%');
@@ -714,4 +886,25 @@ function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
  ['presets','effectChoices'].forEach(id=>{const el=$(id);if(el)mo.observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})});
 })();
 
+</script>
+<script id="home-dashboard-behavior">
+(function(){
+ const $=id=>document.getElementById(id),screen=$('homeScreen'),historyKey='fotostudio_home_history_v1';
+ function getHistory(){try{return JSON.parse(localStorage.getItem(historyKey)||'[]')}catch(e){return[]}}
+ function track(label,name){try{let a=getHistory();a.unshift({label,name:name||'Foto tanpa nama',date:new Date().toLocaleString('id-ID')});localStorage.setItem(historyKey,JSON.stringify(a.slice(0,20)))}catch(e){}}
+ window.fspTrackHistory=track;
+ function renderHistory(){const list=$('historyList'),items=getHistory();if(!items.length){list.innerHTML='<div class="historyEmpty">Belum ada aktivitas.<br>Foto yang dibuka atau diekspor akan muncul di sini.</div>';return}list.innerHTML=items.map(x=>'<div class="historyItem"><div><strong>'+String(x.label).replace(/[<>&"]/g,'')+'</strong><small>'+String(x.name).replace(/[<>&"]/g,'')+' · '+String(x.date).replace(/[<>&"]/g,'')+'</small></div><span style="color:#2876e7">›</span></div>').join('')}
+ function showHome(){ $('historyPage').hidden=true;document.querySelectorAll('.homeNav button').forEach(b=>b.classList.toggle('selected',b.dataset.homePage==='home'))}
+ function openEditor(tab){document.body.classList.add('editor-mode');if(tab){setTimeout(()=>{const b=document.querySelector('#editorDock [data-tab="'+tab+'"]');if(b)b.click()},80)}}
+ $('startEditing').addEventListener('click',()=>{openEditor();setTimeout(()=>$('photoFile').click(),100)});
+ document.querySelectorAll('[data-home-tool]').forEach(b=>b.addEventListener('click',()=>openEditor(b.dataset.homeTool)));
+ $('homeSettings').addEventListener('click',()=>window.openAppSettings&&window.openAppSettings());
+ $('homeMenu').addEventListener('click',()=>window.openAppSettings&&window.openAppSettings());
+ document.querySelectorAll('[data-home-page]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.homeNav button').forEach(x=>x.classList.toggle('selected',x===b));if(b.dataset.homePage==='history'){$('historyPage').hidden=false;renderHistory()}else if(b.dataset.homePage==='gallery'){ $('photoFile').click();}else showHome()}));
+ document.querySelectorAll('[data-back-home]').forEach(b=>b.addEventListener('click',showHome));
+ const oldLoad=window.loadImage;
+ document.addEventListener('change',e=>{if(e.target&&e.target.id==='photoFile'&&e.target.files&&e.target.files[0])track('Foto dibuka',e.target.files[0].name)});
+ const originalSave=window.save;
+ if(typeof originalSave==='function')window.save=function(type){if(!document.getElementById('canvas').hidden)track('Foto diekspor',type==='image/png'?'Hasil PNG':'Hasil foto');return originalSave.apply(this,arguments)};
+})();
 </script></body></html>
