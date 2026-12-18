@@ -17,6 +17,7 @@ import android.graphics.BitmapFactory
 import android.os.Build
 import java.io.ByteArrayOutputStream
 import android.widget.Toast
+import org.json.JSONObject
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
@@ -56,6 +57,26 @@ class MainActivity : Activity() {
     }
 
     inner class Bridge {
+        @JavascriptInterface fun saveProcessedImage(dataUrl: String, fileName: String, paramsJson: String): Boolean {
+            var source: Bitmap? = null
+            var processed: Bitmap? = null
+            try {
+                val bytes=Base64.decode(dataUrl.substringAfter(","),Base64.DEFAULT)
+                source=BitmapFactory.decodeByteArray(bytes,0,bytes.size) ?: return false
+                processed=NativeImageEngine.process(source,JSONObject(paramsJson))
+                val mime=when { fileName.endsWith(".png",true)->"image/png";fileName.endsWith(".webp",true)->"image/webp";else->"image/jpeg" }
+                val format=when(mime){"image/png"->Bitmap.CompressFormat.PNG;"image/webp"->if(Build.VERSION.SDK_INT>=30)Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP;else->Bitmap.CompressFormat.JPEG}
+                val values=ContentValues().apply { put(MediaStore.Images.Media.DISPLAY_NAME,fileName);put(MediaStore.Images.Media.MIME_TYPE,mime);put(MediaStore.Images.Media.RELATIVE_PATH,"Pictures/FotoStudio") }
+                val uri=contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,values) ?: return false
+                val ok=contentResolver.openOutputStream(uri)?.use { processed.compress(format,if(mime=="image/jpeg")95 else 100,it) } ?: false
+                if(ok)runOnUiThread{Toast.makeText(this@MainActivity,"Foto diproses mesin native dan tersimpan",Toast.LENGTH_LONG).show()}
+                return ok
+            } catch(e:Exception) {
+                runOnUiThread{Toast.makeText(this@MainActivity,"Ekspor native gagal: "+(e.message?:"kesalahan pemrosesan"),Toast.LENGTH_LONG).show()}
+                return false
+            } finally { if(processed!==source)processed?.recycle();source?.recycle() }
+        }
+
         @JavascriptInterface fun saveImage(dataUrl: String, fileName: String) {
             try {
                 val bytes = Base64.decode(dataUrl.substringAfter(","), Base64.DEFAULT)
