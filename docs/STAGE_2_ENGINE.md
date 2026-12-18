@@ -7,6 +7,7 @@
 - Ekspor native dijalankan melalui executor background agar WebView/UI tidak menunggu proses bitmap.
 - Kegagalan karena memori ditangani dengan pesan yang bisa dipahami dan file MediaStore parsial dibersihkan.
 - Android hardware acceleration diaktifkan eksplisit untuk WebView/compositing UI.
+- Render interaktif dijadwalkan maksimal sekali per frame layar (requestAnimationFrame), sehingga event slider yang rapat digabung; ekspor memakai render sinkron agar hasil tidak stale.
 
 ## Batasan yang dinyatakan
 - Per-pixel export pipeline pada build ini masih menggunakan CPU multi-core; bukan shader GPU penuh. Hardware acceleration membantu compositing WebView, tetapi tidak berarti semua operasi filter diproses GPU.

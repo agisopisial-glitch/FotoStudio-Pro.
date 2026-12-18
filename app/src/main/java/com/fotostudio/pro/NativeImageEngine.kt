@@ -8,7 +8,7 @@ import java.util.concurrent.Executors
 import kotlin.math.*
 
 /**
- * Stage 2: tiled, multi-core native image processor with bounded scratch memory.
+ * Tiled, multi-core native image processor.
  *
  * Each worker processes a small row band with a one-row halo. This avoids
  * allocating a full-image scratch buffer for every processing stage and
