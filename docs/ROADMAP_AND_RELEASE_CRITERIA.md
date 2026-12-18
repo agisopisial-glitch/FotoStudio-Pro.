@@ -7,17 +7,17 @@ This document is the project’s working release standard and historical baselin
 
 ## Current project baseline
 
-- Latest recorded development build: **2.0.52 / Build #52**.
-- Build #52 includes the minimalist three-pencil/photo launcher icon and Android manifest changes.
-- Build #52 workflow was last observed as **in progress**; its final result and installable artifact have not yet been verified.
-- Earlier build history includes #44–#51. Build #51 recorded the Classic Blue visual direction and syntax corrections.
+- Latest recorded APK: **2.0.74 / Build #74**. The build and signing workflow was reported successful; device-level validation remains separate.
+- Build #74 follows the completed Stage 2 GPU/image-engine work, which the user tested and confirmed working.
+- Stage 3A history implementation is committed, but Undo/Redo runtime and device acceptance tests are still pending.
+- A clean white/light-blue dashboard redesign is being developed in `preview/index.html` first. It has not yet been merged into the Android app asset or included in an APK; deployment status must be verified before calling the preview live.
 - Existing project is an Android WebView-based photo editor. Feature claims must be verified on a real Android device before being marked passed.
-- Release signing configuration exists. Do not regenerate or expose signing credentials.
+- Release signing configuration exists and is working. Do not regenerate or expose signing credentials.
 
 ## Product principles
 
 1. Keep the editor compact and preview-first. The photo preview should remain visible while editing; avoid long scrolling and crowded controls.
-2. Keep the established dark Classic Blue visual direction.
+2. Use the approved clean white/light-blue dashboard direction; keep controls simple, compact, and easy to reach. The in-editor experience should preserve a useful photo preview.
 3. Keep settings accessible from the three-dot menu, with clear sections for Tampilan, Preferensi, Editor, Ekspor, Penyimpanan, and Tentang.
 4. Never mark a feature complete based only on its button or UI being visible.
 5. Preserve a known-good build and avoid bundling unrelated changes into one release.
@@ -75,18 +75,28 @@ Scope is split into verifiable increments so existing tools are not rebuilt unne
 
 Stage 3A code commit: `56847f5344262ef8a17e8ffeb76b96930f387b00`. JavaScript syntax compilation passed. Runtime behavior still requires preview/device testing; no Stage 3 feature is considered user-verified until tested.
 
+## Current execution order
+
+1. Finish and verify the dashboard preview deployment; test the redesigned navigation and feature shortcuts before merging UI changes into the Android app.
+2. Validate Stage 3A Undo/Redo behavior in the preview and on the signed APK; fix regressions before proceeding.
+3. Implement Stage 3B–3D in small increments, with save/reopen and rendering tests.
+4. Run Stage 3E and the P0 acceptance checklist before declaring a release candidate.
+5. Build a new APK only after the preview/UI is approved, unless a native-only fix explicitly requires an earlier device build.
+
+The dashboard preview is currently a separate preview implementation, not an APK feature. Its history view and gallery shortcut are preliminary: history is not yet a full project restore system, and the gallery shortcut opens the file picker rather than a native in-app photo grid. These limitations must be resolved or clearly scoped before final approval.
+
 ## Roadmap and exit gates
 
 ### Phase 0 — Stabilize the foundation
-**Goal:** establish a reliable baseline before adding more features.
+**Goal:** preserve a reliable baseline before adding more features.
 
 Tasks:
-- Verify Build #52 result and inspect the final APK.
-- Confirm the launcher icon and manifest changes did not remove required permissions, metadata, or app configuration.
-- Install the APK on the target Android phone and verify launch.
-- Keep the Classic Blue UI and three-dot settings menu intact.
+- Keep Build #74 as the current known-good build baseline.
+- Confirm the launcher icon and manifest changes remain intact.
+- Install the APK on the target Android phone and verify launch and core editing.
+- Preserve the existing three-dot settings menu and required preferences while the dashboard redesign is tested separately.
 
-Exit gate: build succeeds, installs, launches, and existing navigation/settings remain accessible.
+Exit gate: baseline build installs, launches, and existing navigation/settings remain accessible.
 
 ### Phase 1 — Core editing reliability
 **Goal:** make the essential editing journey dependable.
@@ -155,11 +165,10 @@ Tasks:
 
 | Date | Build / version | Recorded change or decision | Verification status |
 |---|---|---|---|
-| 2026-12-19 | 2.0.52 / #52 | Added minimalist three-pencil/photo launcher icon and updated Android manifest. | Workflow was in progress at last check; APK and on-device behavior pending verification. |
-| 2026-12-19 | 2.0.51 / #51 | Recorded Classic Blue visual direction and JavaScript/markup syntax corrections. | Build reported successful; full device acceptance not established. |
-| 2026-12-19 | #50 | Settings categories and preference hooks recorded. | Build reported successful; full device acceptance not established. |
-| 2026-12-19 | #48–#49 | Syntax corrections and subsequent build iterations. | Builds reported successful; full device acceptance not established. |
-| Earlier | #44–#46 | Editor navigation/import adjustments and settings menu work. | Some user-reported functionality issues remained; not considered release acceptance. |
+| 2026-12-19 | 2.0.74 / #74 | Latest recorded signed APK baseline after Stage 2; Stage 2 GPU/image engine confirmed by user. | CI build/signing reported successful; Stage 3A runtime validation remains pending. |
+| 2026-12-19 | Stage 3A | Complete in-memory editor history and state restoration committed (`56847f5`). | Syntax compilation passed; interactive/device tests pending. |
+| 2026-12-19 | Dashboard preview | Began clean white/light-blue home dashboard in `preview/index.html`, with shortcuts for Crop, Efek, Filter, Penyesuaian, Film Simulation and Simpan plus Beranda/Riwayat/Galeri navigation. | Preview deployment and end-to-end interactions must be freshly verified; not merged into APK. |
+| 2026-12-19 | #52–#73 | Iterative app, editor, UI and engine development builds. | Refer to GitHub Actions/releases for individual build results; a successful build is not full device acceptance. |
 
 ## Test record template
 
