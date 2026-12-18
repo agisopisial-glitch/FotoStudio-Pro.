@@ -18,11 +18,13 @@ import android.os.Build
 import java.io.ByteArrayOutputStream
 import android.widget.Toast
 import org.json.JSONObject
+import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private val pickCode = 42
+    private val imageExportExecutor = Executors.newSingleThreadExecutor()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,24 +60,73 @@ class MainActivity : Activity() {
 
     inner class Bridge {
         @JavascriptInterface fun saveProcessedImage(dataUrl: String, fileName: String, paramsJson: String): Boolean {
+            val result = processAndSave(dataUrl, fileName, paramsJson)
+            runOnUiThread {
+                Toast.makeText(this@MainActivity, result.second, Toast.LENGTH_LONG).show()
+            }
+            return result.first
+        }
+
+        @JavascriptInterface fun saveProcessedImageAsync(dataUrl: String, fileName: String, paramsJson: String, requestId: String) {
+            imageExportExecutor.execute {
+                val result = processAndSave(dataUrl, fileName, paramsJson)
+                runOnUiThread {
+                    Toast.makeText(this@MainActivity, result.second, Toast.LENGTH_LONG).show()
+                    if (!isFinishing && ::web.isInitialized) {
+                        val id = JSONObject.quote(requestId)
+                        val message = JSONObject.quote(result.second)
+                        web.evaluateJavascript("window.onNativeExportResult && window.onNativeExportResult($id, ${result.first}, $message)", null)
+                    }
+                }
+            }
+        }
+
+        private fun processAndSave(dataUrl: String, fileName: String, paramsJson: String): Pair<Boolean, String> {
             var source: Bitmap? = null
             var processed: Bitmap? = null
+            var savedUri: Uri? = null
             try {
-                val bytes=Base64.decode(dataUrl.substringAfter(","),Base64.DEFAULT)
-                source=BitmapFactory.decodeByteArray(bytes,0,bytes.size) ?: return false
-                val outputBitmap=NativeImageEngine.process(source,JSONObject(paramsJson))
-                processed=outputBitmap
-                val mime=when { fileName.endsWith(".png",true)->"image/png";fileName.endsWith(".webp",true)->"image/webp";else->"image/jpeg" }
-                val format=when(mime){"image/png"->Bitmap.CompressFormat.PNG;"image/webp"->if(Build.VERSION.SDK_INT>=30)Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP;else->Bitmap.CompressFormat.JPEG}
-                val values=ContentValues().apply { put(MediaStore.Images.Media.DISPLAY_NAME,fileName);put(MediaStore.Images.Media.MIME_TYPE,mime);put(MediaStore.Images.Media.RELATIVE_PATH,"Pictures/FotoStudio") }
-                val uri=contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,values) ?: return false
-                val ok=contentResolver.openOutputStream(uri)?.use { outputBitmap.compress(format,if(mime=="image/jpeg")95 else 100,it) } ?: false
-                if(ok)runOnUiThread{Toast.makeText(this@MainActivity,"Foto diproses mesin native dan tersimpan",Toast.LENGTH_LONG).show()}
-                return ok
-            } catch(e:Exception) {
-                runOnUiThread{Toast.makeText(this@MainActivity,"Ekspor native gagal: "+(e.message?:"kesalahan pemrosesan"),Toast.LENGTH_LONG).show()}
-                return false
-            } finally { if(processed!==source)processed?.recycle();source?.recycle() }
+                val bytes = Base64.decode(dataUrl.substringAfter(","), Base64.DEFAULT)
+                val options = BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.ARGB_8888 }
+                source = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+                    ?: return false to "Foto tidak bisa dibaca untuk ekspor."
+                processed = NativeImageEngine.process(source!!, JSONObject(paramsJson))
+
+                val mime = when {
+                    fileName.endsWith(".png", true) -> "image/png"
+                    fileName.endsWith(".webp", true) -> "image/webp"
+                    else -> "image/jpeg"
+                }
+                val format = when (mime) {
+                    "image/png" -> Bitmap.CompressFormat.PNG
+                    "image/webp" -> if (Build.VERSION.SDK_INT >= 30) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP
+                    else -> Bitmap.CompressFormat.JPEG
+                }
+                val values = ContentValues().apply {
+                    put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
+                    put(MediaStore.Images.Media.MIME_TYPE, mime)
+                    put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/FotoStudio")
+                }
+                savedUri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                    ?: return false to "Penyimpanan foto tidak tersedia."
+                val ok = contentResolver.openOutputStream(savedUri!!)?.use {
+                    processed!!.compress(format, if (mime == "image/jpeg") 95 else 100, it)
+                } ?: false
+                if (!ok) {
+                    contentResolver.delete(savedUri!!, null, null)
+                    return false to "Ekspor gagal saat menyimpan foto."
+                }
+                return true to "Foto selesai diproses dan tersimpan di Pictures/FotoStudio."
+            } catch (e: OutOfMemoryError) {
+                savedUri?.let { contentResolver.delete(it, null, null) }
+                return false to "RAM tidak cukup untuk memproses foto ini. Coba foto berukuran lebih kecil."
+            } catch (e: Throwable) {
+                savedUri?.let { contentResolver.delete(it, null, null) }
+                return false to "Ekspor native gagal: ${e.message ?: "kesalahan pemrosesan"}"
+            } finally {
+                if (processed !== source) processed?.recycle()
+                source?.recycle()
+            }
         }
 
         @JavascriptInterface fun saveImage(dataUrl: String, fileName: String) {
