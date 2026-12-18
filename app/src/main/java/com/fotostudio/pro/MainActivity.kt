@@ -57,7 +57,7 @@ class MainActivity : Activity() {
                 val bytes = Base64.decode(dataUrl.substringAfter(","), Base64.DEFAULT)
                 val values = ContentValues().apply {
                     put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
-                    put(MediaStore.Images.Media.MIME_TYPE, if (fileName.endsWith(".png", ignoreCase = true)) "image/png" else "image/jpeg")
+                    put(MediaStore.Images.Media.MIME_TYPE, when { fileName.endsWith(".png", ignoreCase = true) -> "image/png"; fileName.endsWith(".webp", ignoreCase = true) -> "image/webp"; else -> "image/jpeg" })
                     put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/FotoStudio")
                 }
                 val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
