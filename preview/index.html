@@ -259,6 +259,28 @@ html[data-theme="classic"] .settingsNav button{background:#203550!important;colo
 html[data-theme="classic"] .settingsNav button.active{background:#28517b!important;color:#fff!important}
 html[data-theme="classic"] .hint,html[data-theme="classic"] small{color:#9aabc0!important}
 html[data-theme="classic"] input[type=range]{accent-color:#5798dc!important}
+
+/* Film/effects compact carousel: keep the canvas unobstructed. */
+#toolSheet{inset:auto 0 calc(78px + env(safe-area-inset-bottom)) 0!important;background:transparent!important;align-items:flex-end!important;pointer-events:none!important}
+#toolSheetCard{pointer-events:auto!important;width:100%;max-height:min(31vh,290px)!important;overflow-y:auto!important;border-radius:16px 16px 0 0!important;box-shadow:0 -5px 22px #0002!important}
+body.editor-panel-open .stage{height:clamp(250px,54vh,560px)!important;margin-bottom:10px!important}
+body.editor-panel-open .stage canvas{max-height:52vh!important}
+body.editor-panel-open .wrap{padding-bottom:10px!important}
+#toolSheetHead{padding:3px 0 7px!important;margin-bottom:5px!important}
+#toolSheetBody #filmPanel,#toolSheetBody #effectsPanel{padding:5px 2px!important;margin:0!important;border:0!important;background:transparent!important}
+#toolSheetBody .panelContent{padding:4px 2px!important}
+#toolSheetBody #filmPanel .grid,#toolSheetBody #effectsPanel .grid{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;overflow-x:auto!important;overflow-y:hidden!important;padding:5px 2px 10px!important;scroll-snap-type:x mandatory!important;scrollbar-width:none!important}
+#toolSheetBody #filmPanel .grid::-webkit-scrollbar,#toolSheetBody #effectsPanel .grid::-webkit-scrollbar{display:none!important}
+#toolSheetBody #filmPanel .grid button,#toolSheetBody #effectsPanel .grid button{flex:0 0 auto!important;min-width:108px!important;max-width:145px!important;min-height:42px!important;white-space:nowrap!important;scroll-snap-align:start!important;border-radius:12px!important}
+#toolSheetBody #filmPanel .grid button.active,#toolSheetBody #effectsPanel .grid button.active{outline:2px solid var(--gold)!important;background:var(--gold)!important;color:#fff!important;box-shadow:0 2px 8px #0002!important}
+#toolSheetBody #effectsPanel label{margin:4px 0 1px!important;font-size:11px!important}
+#toolSheetBody #effectsPanel input[type=range]{min-height:20px!important}
+#toolSheetBody #effectsPanel .row{gap:6px!important}
+.foto-selected-status{display:flex;align-items:center;gap:6px;min-height:26px;margin:3px 2px 4px;padding:5px 9px;border-radius:9px;background:#7894ad18;color:var(--gold);font-size:12px;font-weight:700}
+.foto-selected-status:before{content:'✓';display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--gold);color:white;font-size:11px}
+.foto-select-toast{position:fixed;left:50%;bottom:calc(94px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:140;padding:9px 14px;border-radius:20px;background:#202a38;color:white;font:600 12px system-ui;box-shadow:0 5px 18px #0003;pointer-events:none;animation:fotoToastIn .18s ease-out}
+@keyframes fotoToastIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+
 </style><style id="previewNotice">#previewNoticeBar{position:relative;z-index:200;background:#dce9f8;color:#17324f;text-align:center;padding:7px 10px;font:600 12px system-ui;border-bottom:1px solid #b8cde4}html[data-theme="dark"] #previewNoticeBar{background:#22364c;color:#e8f2ff}</style></head><body><div id="previewNoticeBar">MODE PREVIEW · Coba fitur di sini — perubahan tidak membuat APK otomatis.</div>
 <header><div><h1>FotoStudio <span style="color:var(--gold)">PRO+</span></h1><small>Creative photo workstation · v2</small></div><button id="topMenuButton" type="button" aria-label="Pengaturan">⋮</button></header>
 <div class="wrap">
@@ -623,6 +645,35 @@ function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
  $p('prefExportQuality').addEventListener('input',e=>$p('prefExportQualityValue').textContent=e.target.value+'%');
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAppSettings()});
  apply();populate();
+})();
+
+
+/* Selection feedback and horizontal preset/effect rails. */
+(function(){
+ const $=id=>document.getElementById(id);
+ function status(panelId,gridId,label){
+  const panel=$(panelId),grid=$(gridId);if(!panel||!grid)return;
+  let el=panel.querySelector('.foto-selected-status');
+  if(!el){el=document.createElement('div');el.className='foto-selected-status';el.setAttribute('aria-live','polite');grid.parentNode.insertBefore(el,grid)}
+  const active=grid.querySelector('button.active');
+  el.textContent=active?label+': '+active.textContent.trim():label+': Belum dipilih';
+ }
+ function toast(message){
+  let old=document.querySelector('.foto-select-toast');if(old)old.remove();
+  const el=document.createElement('div');el.className='foto-select-toast';el.textContent=message;document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1500);
+ }
+ document.addEventListener('click',e=>{
+  const film=e.target.closest('#presets button');
+  const effect=e.target.closest('#effectChoices button');
+  if(film){requestAnimationFrame(()=>{status('filmPanel','presets','Film dipilih');toast('Film Simulation: '+film.textContent.trim())})}
+  if(effect){requestAnimationFrame(()=>{status('effectsPanel','effectChoices','Efek dipilih');toast('Efek: '+effect.textContent.trim())})}
+ });
+ document.addEventListener('DOMContentLoaded',()=>{
+  status('filmPanel','presets','Film dipilih');status('effectsPanel','effectChoices','Efek dipilih');
+ });
+ const mo=new MutationObserver(()=>{status('filmPanel','presets','Film dipilih');status('effectsPanel','effectChoices','Efek dipilih')});
+ ['presets','effectChoices'].forEach(id=>{const el=$(id);if(el)mo.observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})});
 })();
 
 </script></body></html>
