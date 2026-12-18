@@ -12,7 +12,7 @@
 <button onclick="addText()">Teks</button><button onclick="addSticker()">Stiker</button><button onclick="toggleDraw()">Kuas</button>
 <button onclick="cropSquare()">Crop 1:1</button><button onclick="rotate()">Putar</button><button onclick="flip()">Flip</button>
 </div>
-<div class="toolbar"><button onclick="undo()">↶ Undo</button><button onclick="redo()">↷ Redo</button><button onclick="resetAdjust()">Reset warna</button><button class="primary" onclick="save('image/jpeg')">Ekspor JPG</button><button onclick="save('image/png')">Ekspor PNG</button></div>
+<div class="toolbar"><button onclick="undo()">↶ Undo</button><button onclick="redo()">↷ Redo</button><button onclick="resetAdjust()">Reset warna</button><button onclick="resetAllEdits()">Reset semua edit</button><button class="primary" onclick="save('image/jpeg')">Ekspor JPG</button><button onclick="save('image/png')">Ekspor PNG</button></div>
 <div class="panel"><h2>FILM LOOKS · 17+ PRESET</h2><div class="grid" id="presets"></div><p class="hint">Look kreatif terinspirasi karakter warna kamera/film, bukan LUT resmi atau profil warna pabrikan.</p></div>
 <div class="panel"><h2>LIGHT & COLOR</h2><div id="controls"></div></div>
 <div class="panel"><h2>LAYERS · OBJECTS</h2><div class="row"><button onclick="moveLayer(-1)">Naik</button><button onclick="moveLayer(1)">Turun</button><button onclick="deleteLayer()">Hapus layer</button><label class="pill">Opacity <input id="opacity" type="range" min="0" max="100" value="100" oninput="setOpacity(this.value)"></label></div><div id="layers"></div><p class="hint">Pilih layer untuk mengatur objek. Geser objek teks/stiker/layer foto langsung di kanvas. Layer foto dan objek dapat ditumpuk.</p></div>
@@ -53,7 +53,24 @@ function deleteLayer(){if(selected<0)return;snapshot();layers.splice(selected,1)
 function rotate(){if(!base)return;snapshot();let old=cv.width;cv.width=cv.height;cv.height=old;let c=document.createElement('canvas');c.width=base.width;c.height=base.height;c.getContext('2d').drawImage(base,0,0);let im=new Image();im.onload=()=>{base=im;render()};let tmp=document.createElement('canvas');tmp.width=c.height;tmp.height=c.width;let x=tmp.getContext('2d');x.translate(tmp.width/2,tmp.height/2);x.rotate(Math.PI/2);x.drawImage(c,-c.width/2,-c.height/2);im.src=tmp.toDataURL()}
 function flip(){if(!base)return;snapshot();flipped=!flipped;let c=document.createElement('canvas');c.width=base.width;c.height=base.height;let x=c.getContext('2d');x.translate(c.width,0);x.scale(-1,1);x.drawImage(base,0,0);let im=new Image();im.onload=()=>{base=im;render()};im.src=c.toDataURL()}
 function cropSquare(){if(!base)return;snapshot();let s=Math.min(cv.width,cv.height),x=(cv.width-s)/2,y=(cv.height-s)/2,c=document.createElement('canvas');c.width=s;c.height=s;c.getContext('2d').drawImage(base,x,y,s,s,0,0,s,s);let im=new Image();im.onload=()=>{base=im;cv.width=s;cv.height=s;layers=layers.map(o=>({...o,x:o.x-x,y:o.y-y}));renderLayers();render()};im.src=c.toDataURL()}
-function resetAdjust(){Object.keys(adj).forEach(k=>adj[k]=({exposure:0,contrast:100,saturation:100,temperature:0,highlights:0,shadows:0,vignette:0,grain:0,blur:0})[k]);preset='PROVIA';sync()}
+function resetAdjust(){
+  const defaults={exposure:0,contrast:100,saturation:100,temperature:0,highlights:0,shadows:0,vignette:0,grain:0,blur:0};
+  Object.keys(defaults).forEach(k=>adj[k]=defaults[k]);
+  preset='PROVIA';
+  lut=null;
+  $('lutStatus').textContent='Belum ada LUT dimuat.';
+  sync();
+  $('stage').setAttribute('data-reset','color');
+}
+function resetAllEdits(){
+  if(!base)return alert('Pilih foto dulu');
+  layers=[];
+  selected=-1;
+  resetAdjust();
+  renderLayers();
+  render();
+  alert('Semua edit, preset, LUT, dan layer sudah direset. Foto asli tetap aman.');
+}
 function save(type){if(!base)return alert('Pilih foto dulu');render();let data=cv.toDataURL(type,type==='image/jpeg'?.94:undefined),name='FotoStudio-'+Date.now()+(type==='image/png'?'.png':'.jpg');if(window.Android)Android.saveImage(data,name);else{let a=document.createElement('a');a.href=data;a.download=name;a.click()}}
 $('lutFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let size=0,vals=[];rd.result.split(/\r?\n/).forEach(line=>{line=line.trim();if(!line||line[0]==='#')return;let p=line.split(/\s+/);if(p[0]==='LUT_3D_SIZE')size=+p[1];else if(p.length===3&&p.every(v=>!isNaN(+v)))vals.push(p.map(Number))});if(size<2||vals.length!==size**3)throw Error('Ukuran LUT tidak valid');lut={size,vals};$('lutStatus').textContent='LUT aktif: '+f.name+' ('+size+'³)';render()}catch(err){alert('File .cube tidak valid: '+err.message)}};rd.readAsText(f)};
 function applyLut(c){let d=c.getImageData(0,0,cv.width,cv.height),a=d.data,n=lut.size-1;for(let i=0;i<a.length;i+=4){let r=Math.round(a[i]/255*n),g=Math.round(a[i+1]/255*n),b=Math.round(a[i+2]/255*n),idx=r+g*lut.size+b*lut.size*lut.size,v=lut.vals[idx];if(v){a[i]=v[0]*255;a[i+1]=v[1]*255;a[i+2]=v[2]*255}}c.putImageData(d,0,0)}
