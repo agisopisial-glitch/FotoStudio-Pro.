@@ -446,6 +446,12 @@ body.editor-mode #toolSheetBody label{color:#405575!important}
 body.editor-mode #toolSheetBody button{background:#eaf2ff!important;color:#24466f!important;border-color:#d8e6fa!important}
 body.editor-mode #toolSheetBody button.active{background:#1769e8!important;color:#fff!important}
 body.editor-mode #quickActions{background:#fff!important}
+
+/* Runtime recovery: dashboard is home-only; editor mode shows the real workspace. */
+body.editor-mode #homeScreen{display:none!important}
+body.editor-mode>.wrap{display:block!important;background:transparent!important;color:#e8f0ff!important}
+body.editor-mode .stage{background:#0b1628!important;border-color:#294365!important}
+body.editor-mode #editorDock{background:rgba(15,29,50,.98)!important}
 </style></head><body>
 <section id="homeScreen" aria-label="Beranda FotoStudio">
  <header class="homeHeader">
@@ -808,8 +814,6 @@ function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
  const wrap=document.querySelector('.wrap'),bars=[...document.querySelectorAll('.toolbar')];
  if(bars[0]){bars[0].querySelectorAll('button').forEach(x=>x.hidden=true);bars[0].querySelectorAll('label.btn:not(.photoPicker)').forEach(x=>x.hidden=true)}
  if(bars[1])bars[1].hidden=true;
- const panels=[...wrap.querySelectorAll(':scope > .panel')];
- panels.forEach(p=>{const h=p.querySelector(':scope > h2');if(h){const c=document.createElement('div');c.className='panelContent';[...p.childNodes].forEach(n=>{if(n!==h)c.appendChild(n)});p.replaceChildren(c);p.dataset.panelTitle=h.textContent.replace(/\s+/g,' ').trim().toUpperCase()}p.hidden=true});
  // Keep a stable reference to every panel. Panels are parked outside the sheet
  // between views; the sheet itself is never used as their storage.
  const panels=[...wrap.querySelectorAll(':scope > .panel')];
