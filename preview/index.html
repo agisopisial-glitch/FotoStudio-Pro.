@@ -307,6 +307,11 @@ body.editor-mode #toolSheetBody label{color:#c2d1e7!important}
 body.editor-mode #toolSheetBody button{background:#29496e!important;color:#eaf2ff!important;border-color:#41658e!important}
 body.editor-mode #toolSheetBody button.active{background:#2878d8!important;color:#fff!important}
 body.editor-mode #quickActions{background:#172b49!important;color:#edf4ff!important}
+
+/* Header refinement: keep the brand/menu visible while the home content scrolls. */
+.homeHeader{position:sticky!important;top:0!important;z-index:130!important;background:#eee9df!important;padding-top:max(8px,env(safe-area-inset-top))!important;padding-bottom:10px!important;box-shadow:0 3px 12px #27364a12!important;}
+body.editor-mode .homeHeader{background:#101d33!important;color:#e8f0ff!important;box-shadow:0 3px 14px #0003!important;}
+.homeHeadActions{gap:0!important;}
 </style>
 <style id="film-panel-visibility-guard">
 /* Keep the selected film/effects tool visible after it is moved into the sheet. */
@@ -520,7 +525,7 @@ body.editor-mode #editorDock{background:rgba(15,29,50,.98)!important}
 <section id="homeScreen" aria-label="Beranda FotoStudio">
  <header class="homeHeader">
   <div class="brandLockup"><span class="brandPencil" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 16.8-.8 4 4-.8L20 7.2 16.8 4 4 16.8Z"/><path d="m14.9 5.9 3.2 3.2M3.2 20.8l4-4"/></svg></span><div><strong>FotoStudio <em>Pro+</em></strong><small>Edit · Enhance · Create</small></div></div>
-  <div class="homeHeadActions"><button id="homeSettings" aria-label="Pengaturan">⚙</button><button id="homeMenu" aria-label="Menu">⋮</button></div>
+  <div class="homeHeadActions"><button id="homeMenu" aria-label="Menu pengaturan">⋮</button></div>
  </header>
  <main class="homeMain">
   <section class="heroCard"><div class="heroCopy"><span class="heroEyebrow">CREATIVE PHOTO STUDIO</span><h2>Edit Foto<br>Dengan Mudah</h2><p>Buat hasil terbaik dengan fitur lengkap dan intuitif.</p><button id="startEditing" class="heroButton">Mulai Edit <span>›</span></button></div><div class="heroArtwork" aria-hidden="true"><div class="photoFrame"><div class="sun"></div><div class="mountain m1"></div><div class="mountain m2"></div></div><div class="photoFrame backFrame"></div></div></section>
@@ -1014,7 +1019,7 @@ function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
  // are unreliable in Android WebView and can leave the editor without a selected photo.
  $('startEditing').addEventListener('click',()=>{document.body.classList.add('editor-mode');$('photoFile').click()});
  document.querySelectorAll('[data-home-tool]').forEach(b=>b.addEventListener('click',()=>openEditor(b.dataset.homeTool)));
- $('homeSettings').addEventListener('click',()=>window.openAppSettings&&window.openAppSettings());
+ 
  $('homeMenu').addEventListener('click',()=>window.openAppSettings&&window.openAppSettings());
  document.querySelectorAll('[data-home-page]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.homeNav button').forEach(x=>x.classList.toggle('selected',x===b));if(b.dataset.homePage==='history'){$('historyPage').hidden=false;renderHistory()}else if(b.dataset.homePage==='gallery'){$('photoFile').click()}else showHome()}));
  document.querySelectorAll('[data-back-home]').forEach(b=>b.addEventListener('click',showHome));
