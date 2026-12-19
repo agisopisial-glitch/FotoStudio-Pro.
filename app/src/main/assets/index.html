@@ -452,7 +452,71 @@ body.editor-mode #homeScreen{display:none!important}
 body.editor-mode>.wrap{display:block!important;background:transparent!important;color:#e8f0ff!important}
 body.editor-mode .stage{background:#0b1628!important;border-color:#294365!important}
 body.editor-mode #editorDock{background:rgba(15,29,50,.98)!important}
-</style></head><body>
+</style><style id="film-effects-layout-refinement">
+/* Keep the photo viewport stable while film/effect controls are open. */
+@media(max-width:759px){
+  body.editor-mode.editor-panel-open .stage,
+  body.editor-panel-open .stage{
+    height:clamp(250px,54vh,560px)!important;
+    min-height:250px!important;
+    max-height:560px!important;
+    background:#0b1628!important;
+    border-color:#294365!important;
+  }
+  body.editor-mode.editor-panel-open .stage canvas,
+  body.editor-panel-open .stage canvas{
+    max-height:52vh!important;
+    max-width:100%!important;
+    width:auto!important;
+    height:auto!important;
+    object-fit:contain!important;
+  }
+  #toolSheet{background:transparent!important}
+  #toolSheetCard{
+    max-height:27vh!important;
+    background:#172b49!important;
+    border-color:#345477!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+  }
+  /* Compact, one-line quick actions: never cover the preset/effect rail. */
+  #quickActions{
+    position:sticky!important;
+    bottom:-8px!important;
+    display:flex!important;
+    flex-flow:row nowrap!important;
+    align-items:center!important;
+    gap:5px!important;
+    margin:5px -2px -2px!important;
+    padding:6px 2px calc(6px + env(safe-area-inset-bottom))!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    -webkit-overflow-scrolling:touch!important;
+    scrollbar-width:none!important;
+    background:#172b49!important;
+    border-top:1px solid #345477!important;
+  }
+  #quickActions::-webkit-scrollbar{display:none!important}
+  #quickActions button{
+    flex:0 0 auto!important;
+    min-width:max-content!important;
+    min-height:30px!important;
+    padding:5px 9px!important;
+    margin:0!important;
+    border-radius:9px!important;
+    font-size:10px!important;
+    line-height:1.15!important;
+    white-space:nowrap!important;
+  }
+}
+@media(min-width:760px){
+  body.editor-panel-open .stage{height:clamp(300px,54vh,560px)!important}
+  body.editor-panel-open .stage canvas{max-height:52vh!important}
+  #quickActions{flex-wrap:nowrap!important;overflow-x:auto!important;gap:6px!important}
+  #quickActions button{flex:0 0 auto!important;min-height:32px!important;padding:6px 10px!important;font-size:11px!important}
+}
+</style>
+</head><body>
 <section id="homeScreen" aria-label="Beranda FotoStudio">
  <header class="homeHeader">
   <div class="brandLockup"><span class="brandPencil" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 16.8-.8 4 4-.8L20 7.2 16.8 4 4 16.8Z"/><path d="m14.9 5.9 3.2 3.2M3.2 20.8l4-4"/></svg></span><div><strong>FotoStudio <em>Pro+</em></strong><small>Edit · Enhance · Create</small></div></div>
