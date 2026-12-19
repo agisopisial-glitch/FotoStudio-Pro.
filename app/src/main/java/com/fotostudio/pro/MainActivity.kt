@@ -49,6 +49,18 @@ class MainActivity : Activity() {
         web.loadUrl("file:///android_asset/index.html")
     }
 
+    override fun onBackPressed() {
+        if (!::web.isInitialized) {
+            super.onBackPressed()
+            return
+        }
+        web.evaluateJavascript(
+            "window.fspHandleAndroidBack ? window.fspHandleAndroidBack() : false"
+        ) { handled ->
+            if (handled != "true") super@MainActivity.onBackPressed()
+        }
+    }
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == pickCode) {
