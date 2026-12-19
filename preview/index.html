@@ -402,6 +402,29 @@ body:not(.editor-mode)>header,body:not(.editor-mode)>.wrap,body:not(.editor-mode
 .homeSubPage{position:fixed;inset:0;z-index:120;background:#f5f8fe;padding:calc(16px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));overflow:auto}.subPageHead{display:flex;align-items:center;gap:12px;margin-bottom:20px}.subPageHead button{width:38px;height:38px;border:0;border-radius:12px;background:#e4efff;color:#1769e8;font-size:25px}.subPageHead strong{font-size:18px}.historyList{display:grid;gap:9px}.historyItem{padding:13px 14px;border:1px solid #e1eaf7;border-radius:15px;background:#fff;display:flex;justify-content:space-between;align-items:center}.historyItem strong{font-size:12px}.historyItem small{display:block;color:#8190a7;font-size:10px;margin-top:3px}.historyEmpty{padding:30px 20px;text-align:center;background:#fff;border:1px dashed #cbd9ed;border-radius:18px;color:#71809a;font-size:12px;line-height:1.6}
 body.editor-mode #homeScreen{display:none!important}
 @media(max-width:390px){.heroCard{min-height:195px;padding:18px 16px}.heroCopy h2{font-size:23px}.heroArtwork{right:4px;width:40%}.photoFrame{width:125px;height:138px}.featureGrid{gap:8px}.featureCard{min-height:104px}.featureCard strong{font-size:11px}}
+
+/* Unified dashboard/editor shell: keep one visual identity after photo import. */
+body.editor-mode{background:#f4f7fc!important;color:#172743!important;padding:0 0 calc(82px + env(safe-area-inset-bottom))!important;overflow-x:hidden}
+body.editor-mode>header{display:none!important}
+body.editor-mode #homeScreen{display:block!important;min-height:0;padding:calc(8px + env(safe-area-inset-top)) 0 0!important;background:linear-gradient(145deg,#f6f9ff,#edf3ff 60%,#f8fbff)!important;color:#172743!important}
+body.editor-mode .homeHeader{padding:5px 16px 10px!important}
+body.editor-mode .homeMain,body.editor-mode .homeNav,body.editor-mode #historyPage{display:none!important}
+body.editor-mode>.wrap{display:block!important;max-width:980px;margin:0 auto;padding:8px 12px 18px!important;background:transparent!important}
+body.editor-mode .stage{height:clamp(250px,54vh,560px)!important;max-height:none!important;margin:6px 0 10px!important;background:#e5edf8!important;border:1px solid #d6e2f3!important;border-radius:18px!important;box-shadow:0 8px 24px #31578b12!important}
+body.editor-mode .empty{color:#71809a!important}
+body.editor-mode .toolbar{display:none!important}
+body.editor-mode #editorDock{background:rgba(255,255,255,.97)!important;border-color:#e0e9f6!important;box-shadow:0 -5px 20px #294b7812!important}
+body.editor-mode #editorDock button{color:#71809a!important}
+body.editor-mode #editorDock button.active{background:#e5efff!important;color:#1769e8!important}
+body.editor-mode #toolSheet{background:#19345a55!important}
+body.editor-mode #toolSheetCard,body.editor-mode #toolSheetHead{background:#fff!important;border-color:#e0e9f6!important;color:#172743!important}
+body.editor-mode #toolSheetTitle{color:#1769e8!important}
+body.editor-mode #sheetClose{background:#eaf2ff!important;color:#1769e8!important}
+body.editor-mode #toolSheetBody>.panel{background:#f7faff!important;border-color:#e0e9f6!important;color:#172743!important}
+body.editor-mode #toolSheetBody label{color:#405575!important}
+body.editor-mode #toolSheetBody button{background:#eaf2ff!important;color:#24466f!important;border-color:#d8e6fa!important}
+body.editor-mode #toolSheetBody button.active{background:#1769e8!important;color:#fff!important}
+body.editor-mode #quickActions{background:#fff!important}
 </style></head><body>
 <section id="homeScreen" aria-label="Beranda FotoStudio">
  <header class="homeHeader">
@@ -894,16 +917,17 @@ function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
  function track(label,name){try{let a=getHistory();a.unshift({label,name:name||'Foto tanpa nama',date:new Date().toLocaleString('id-ID')});localStorage.setItem(historyKey,JSON.stringify(a.slice(0,20)))}catch(e){}}
  window.fspTrackHistory=track;
  function renderHistory(){const list=$('historyList'),items=getHistory();if(!items.length){list.innerHTML='<div class="historyEmpty">Belum ada aktivitas.<br>Foto yang dibuka atau diekspor akan muncul di sini.</div>';return}list.innerHTML=items.map(x=>'<div class="historyItem"><div><strong>'+String(x.label).replace(/[<>&"]/g,'')+'</strong><small>'+String(x.name).replace(/[<>&"]/g,'')+' · '+String(x.date).replace(/[<>&"]/g,'')+'</small></div><span style="color:#2876e7">›</span></div>').join('')}
- function showHome(){ $('historyPage').hidden=true;document.querySelectorAll('.homeNav button').forEach(b=>b.classList.toggle('selected',b.dataset.homePage==='home'))}
- function openEditor(tab){document.body.classList.add('editor-mode');if(tab){setTimeout(()=>{const b=document.querySelector('#editorDock [data-tab="'+tab+'"]');if(b)b.click()},80)}}
- $('startEditing').addEventListener('click',()=>{openEditor();setTimeout(()=>$('photoFile').click(),100)});
+ function showHome(){document.body.classList.remove('editor-mode');$('historyPage').hidden=true;document.querySelectorAll('.homeNav button').forEach(b=>b.classList.toggle('selected',b.dataset.homePage==='home'))}
+ function openEditor(tab){document.body.classList.add('editor-mode');if(tab){const b=document.querySelector('#editorDock [data-tab="'+tab+'"]');if(b)b.click()}}
+ // Keep the native file chooser in the original tap gesture; delayed synthetic clicks
+ // are unreliable in Android WebView and can leave the editor without a selected photo.
+ $('startEditing').addEventListener('click',()=>{document.body.classList.add('editor-mode');$('photoFile').click()});
  document.querySelectorAll('[data-home-tool]').forEach(b=>b.addEventListener('click',()=>openEditor(b.dataset.homeTool)));
  $('homeSettings').addEventListener('click',()=>window.openAppSettings&&window.openAppSettings());
  $('homeMenu').addEventListener('click',()=>window.openAppSettings&&window.openAppSettings());
- document.querySelectorAll('[data-home-page]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.homeNav button').forEach(x=>x.classList.toggle('selected',x===b));if(b.dataset.homePage==='history'){$('historyPage').hidden=false;renderHistory()}else if(b.dataset.homePage==='gallery'){ $('photoFile').click();}else showHome()}));
+ document.querySelectorAll('[data-home-page]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.homeNav button').forEach(x=>x.classList.toggle('selected',x===b));if(b.dataset.homePage==='history'){$('historyPage').hidden=false;renderHistory()}else if(b.dataset.homePage==='gallery'){$('photoFile').click()}else showHome()}));
  document.querySelectorAll('[data-back-home]').forEach(b=>b.addEventListener('click',showHome));
- const oldLoad=window.loadImage;
- document.addEventListener('change',e=>{if(e.target&&e.target.id==='photoFile'&&e.target.files&&e.target.files[0])track('Foto dibuka',e.target.files[0].name)});
+ document.addEventListener('change',e=>{if(e.target&&e.target.id==='photoFile'&&e.target.files&&e.target.files[0]){document.body.classList.add('editor-mode');track('Foto dibuka',e.target.files[0].name)}});
  const originalSave=window.save;
  if(typeof originalSave==='function')window.save=function(type){if(!document.getElementById('canvas').hidden)track('Foto diekspor',type==='image/png'?'Hasil PNG':'Hasil foto');return originalSave.apply(this,arguments)};
 })();
