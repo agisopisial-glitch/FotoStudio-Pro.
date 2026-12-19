@@ -1007,6 +1007,8 @@ function clearLut(){lut=null;$('lutStatus').textContent='LUT dilepas.';render()}
  window.fspTrackHistory=track;
  function renderHistory(){const list=$('historyList'),items=getHistory();if(!items.length){list.innerHTML='<div class="historyEmpty">Belum ada aktivitas.<br>Foto yang dibuka atau diekspor akan muncul di sini.</div>';return}list.innerHTML=items.map(x=>'<div class="historyItem"><div><strong>'+String(x.label).replace(/[<>&"]/g,'')+'</strong><small>'+String(x.name).replace(/[<>&"]/g,'')+' · '+String(x.date).replace(/[<>&"]/g,'')+'</small></div><span style="color:#2876e7">›</span></div>').join('')}
  function showHome(){document.body.classList.remove('editor-mode');$('historyPage').hidden=true;document.querySelectorAll('.homeNav button').forEach(b=>b.classList.toggle('selected',b.dataset.homePage==='home'))}
+ window.fspShowHome=showHome;
+ window.fspHandleAndroidBack=function(){if(document.body.classList.contains('editor-mode')||!$('historyPage').hidden){showHome();return true}return false};
  function openEditor(tab){document.body.classList.add('editor-mode');if(tab){const b=document.querySelector('#editorDock [data-tab="'+tab+'"]');if(b)b.click()}}
  // Keep the native file chooser in the original tap gesture; delayed synthetic clicks
  // are unreliable in Android WebView and can leave the editor without a selected photo.
