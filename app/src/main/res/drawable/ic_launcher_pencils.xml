@@ -4,37 +4,26 @@
     android:viewportWidth="432"
     android:viewportHeight="432">
 
-    <!-- Three separate pencils, loosely scattered; no shared base or joined silhouette. -->
-    <group
-        android:translateX="92"
-        android:translateY="112"
-        android:rotation="-38"
-        android:pivotX="16"
-        android:pivotY="76">
-        <path android:fillColor="#FFFFFF" android:pathData="M5,0 Q5,-7 12,-7 H20 Q27,-7 27,0 V13 H5 Z" />
-        <path android:fillColor="#FFFFFF" android:pathData="M5,20 H27 V119 H5 Z" />
-        <path android:fillColor="#FFFFFF" android:pathData="M5,126 H27 L16,151 Z" />
-    </group>
+    <!-- Official three-pencil mark: separated bodies and individual pointed tips. -->
+    <!-- Center pencil -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M194,91 C194,81 201,74 211,74 H221 C231,74 238,81 238,91 V113 H194 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M194,121 H238 V243 H194 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M194,251 H238 L216,298 Z" />
 
-    <group
-        android:translateX="199"
-        android:translateY="87"
-        android:rotation="7"
-        android:pivotX="16"
-        android:pivotY="76">
-        <path android:fillColor="#FFFFFF" android:pathData="M5,0 Q5,-7 12,-7 H20 Q27,-7 27,0 V13 H5 Z" />
-        <path android:fillColor="#FFFFFF" android:pathData="M5,20 H27 V119 H5 Z" />
-        <path android:fillColor="#FFFFFF" android:pathData="M5,126 H27 L16,151 Z" />
-    </group>
+    <!-- Left pencil -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M91,155 C83,148 82,138 89,130 L101,119 C109,112 119,113 126,121 L143,142 L108,169 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M115,177 L150,150 L226,260 L191,287 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M197,296 L232,269 L247,344 Z" />
 
-    <group
-        android:translateX="291"
-        android:translateY="145"
-        android:rotation="35"
-        android:pivotX="16"
-        android:pivotY="76">
-        <path android:fillColor="#FFFFFF" android:pathData="M5,0 Q5,-7 12,-7 H20 Q27,-7 27,0 V13 H5 Z" />
-        <path android:fillColor="#FFFFFF" android:pathData="M5,20 H27 V119 H5 Z" />
-        <path android:fillColor="#FFFFFF" android:pathData="M5,126 H27 L16,151 Z" />
-    </group>
+    <!-- Right pencil -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M341,155 C349,148 350,138 343,130 L331,119 C323,112 313,113 306,121 L289,142 L324,169 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M317,177 L282,150 L206,260 L241,287 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M235,296 L200,269 L185,344 Z" />
 </vector>
