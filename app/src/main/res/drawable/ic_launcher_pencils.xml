@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="432"
+    android:viewportHeight="432">
+    <!-- Center pencil -->
+    <path android:fillColor="#FFFFFF" android:pathData="M194,126 Q194,116 204,116 H228 Q238,116 238,126 V151 H194 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M194,158 H238 V282 H194 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M197,289 H235 L216,326 Z" />
+    <!-- Left pencil, angled inward -->
+    <path android:fillColor="#FFFFFF" android:pathData="M93,169 Q101,162 109,168 L126,180 L110,202 L92,190 Q84,184 93,169 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M116,209 L139,193 L221,308 L198,325 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M204,329 L226,313 L226,356 Z" />
+    <!-- Right pencil, angled inward -->
+    <path android:fillColor="#FFFFFF" android:pathData="M339,169 Q331,162 323,168 L306,180 L322,202 L340,190 Q348,184 339,169 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M316,209 L293,193 L211,308 L234,325 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M228,329 L206,313 L206,356 Z" />
+</vector>

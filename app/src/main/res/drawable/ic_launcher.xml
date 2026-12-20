@@ -1,20 +1,14 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="432"
-    android:viewportHeight="432">
-    <path android:fillColor="#1677F2" android:pathData="M92,0h248c50.8,0 92,41.2 92,92v248c0,50.8 -41.2,92 -92,92h-248c-50.8,0 -92,-41.2 -92,-92v-248c0,-50.8 41.2,-92 92,-92z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M102,239h228c10,0 18,8 18,18v105c0,10 -8,18 -18,18h-228c-10,0 -18,-8 -18,-18v-105c0,-10 8,-18 18,-18z"/>
-    <path android:fillColor="#DCEBFF" android:pathData="M111,258h210v103h-210z"/>
-    <path android:fillColor="#2879D8" android:pathData="M111,340l54,-52 38,34 35,-43 83,78v4h-210z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M100,222h232v12h-232z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M105,69l22,-10 44,105 -22,10z"/>
-    <path android:fillColor="#DCEBFF" android:pathData="M105,69l22,-10 10,24 -22,10z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M208,54h20l30,113h-80z"/>
-    <path android:fillColor="#DCEBFF" android:pathData="M208,54h20l8,29h-36z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M305,59l22,10 -44,105 -22,-10z"/>
-    <path android:fillColor="#DCEBFF" android:pathData="M305,59l22,10 -10,24 -22,-10z"/>
-    <path android:fillColor="#0D4FA8" android:pathData="M105,69l22,-10 -1,27 -11,7z"/>
-    <path android:fillColor="#0D4FA8" android:pathData="M208,54h20l-10,27z"/>
-    <path android:fillColor="#0D4FA8" android:pathData="M305,59l22,10 -11,24 -11,-7z"/>
-</vector>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="23dp" />
+            <gradient
+                android:angle="315"
+                android:startColor="#087CF4"
+                android:centerColor="#063CBA"
+                android:endColor="#00104B"
+                android:type="linear" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/ic_launcher_pencils" />
+</layer-list>
